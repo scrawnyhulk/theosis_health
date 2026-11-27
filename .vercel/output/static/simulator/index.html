@@ -2945,7 +2945,7 @@ function multiplierLabel(m) { return m < 1.3 ? "sedentary" : m < 1.45 ? "lightly
 function referenceWeight(p, leanKg) {
   const over = p.sex === "m" ? 25 : 32, healthy = p.sex === "m" ? 0.18 : 0.28;
   if (p.bf <= over) return { kg: p.weightKg, basis: "current weight" };
-  return { kg: leanKg / (1 - healthy), basis: `your lean mass at ${Math.round(healthy * 100)}% body fat` };
+  return { kg: leanKg / (1 - healthy), basis: `the weight you'd be at ${Math.round(healthy * 100)}% body fat with today's lean mass` };
 }
 const PROTEIN_PER_KG = { maxloss: 2.2, steady: 2.0, targetBf: 2.0, targetWeight: 2.0, recomp: 2.0, gain: 1.8, maintain: 1.6, bulk: 2.2, strength: 1.8 };
 /* v4 protein: 1 g per lb (2.2 g/kg) for anyone lifting or gaining. With high body fat (BMI >= 30, or body fat above 30% men /
@@ -3785,7 +3785,10 @@ function nextStepsFor(R) {
   add(R.inp.goal.type === "strength", "Lift heavier for fewer reps", "For strength, experienced lifters do most work sets at about 1–6 reps with heavy weights. Newer lifters can build up with 8–12 reps at lighter weights first (ACSM 2009 strength guidelines).");
   add(R.inp.goal.type === "strength", "Add weight when you beat your target reps", "When you can do 1–2 more reps than your target on two workouts in a row, add a little weight, about 2–10% (ACSM 2009 strength guidelines). Rest 2–3 minutes between heavy sets of big lifts.");
   add(R.inp.goal.type === "strength", "Track your lifts, not the scale", "Your weight should stay about the same on this goal. Log your best set for each lift on this page and watch those numbers climb.");
-  add(R.inp.goal.type === "recomp" || R.inp.goal.type === "maintain", "Track waist and strength, not just the scale", "In a recomposition the scale barely moves. A shrinking waist and rising lifts show it's working.");
+  { // daily-1127: this tip says the scale barely moves, so skip it when the projection itself moves the scale (e.g. habits path, Maintain goal, real intake in a surplus); Maintain gets its own wording (it is not a recomposition)
+    const mr0 = R.main.rows, dW = Math.abs(mr0[mr0.length - 1].weightKg - mr0[0].weightKg), steadyW = dW < 2.5;
+    add(R.inp.goal.type === "recomp" && steadyW, "Track waist and strength, not just the scale", "In a recomposition the scale barely moves. A shrinking waist and rising lifts show it's working.");
+    add(R.inp.goal.type === "maintain" && steadyW, tr.liftSessions > 0 ? "Track waist and strength, not just the scale" : "Track your waist, not just the scale", tr.liftSessions > 0 ? "Your weight should hold about steady, so a shrinking waist and rising lifts show it's working." : "Your weight should hold about steady, so your waist is the better guide to change."); }
   add(true, "Judge the weekly average, not one weigh-in", "Water and salt swing the scale 1–3 lb day to day. Weigh daily if you like, and log your weekly average in the Weekly check-in on this page. Re-run this plan every 4–6 weeks with fresh numbers.");
   return S;
 }
@@ -5836,7 +5839,11 @@ function effMove() { return modeMove(S.move); }
 function engineInput() { const i = engineInput0(); const wt = typeof weightTrend === "function" ? weightTrend() : null; if (wt) i.weightTrend = wt.dir; return i; }
 function engineInput0() {
   const p = S.profile, b = bfInfo(), g = S.goal, gainT = g.type === "gain" && g.gainTargetKg > 0, isT = g.type === "targetBf" || g.type === "targetWeight" || gainT;
-  if (S.food.actualKcal == null) S.food.actualKcal = Math.round(baseActivity().tdee / 50) * 50;
+  { // daily-1127: the pre-filled "what you eat" calories were computed once, often from the placeholder profile before any body numbers were typed
+    // (e.g. 2,300 kcal from the default 35-year-old man), and then stayed frozen. While the number is still the untouched pre-fill, refresh it when the
+    // body numbers change (not when Move changes, so adding activity still shows its effect). Any number the person sets is left alone.
+    const pk = [p.sex, p.age, Math.round(p.heightCm), Math.round(p.weightKg * 10), Math.round(b.bf)].join("|"), au = S.food.kcalAuto;
+    if (S.food.actualKcal == null || (au && au.pk !== pk && S.food.actualKcal === au.k)) { S.food.actualKcal = Math.round(baseActivity().tdee / 50) * 50; S.food.kcalAuto = { k: S.food.actualKcal, pk }; } }
   const food0 = foodSet() ? S.food : { ...S.food, actualProtein: "high" }, food = { ...food0, refeedDays: isAdv() ? +S.food.refeedDays || 0 : 0 };
   const mv = effMove(), fat0 = p.weightKg * b.bf / 100, X = exactGoal();
   if (g.type === "pft") { const est = pftEst();   // v7: the goal is the estimated threshold weight (middle of the range); under it already -> steady loss
@@ -6093,7 +6100,7 @@ function renderMacroStyle() {
   if (note && custom) { const tot = (+m.p || 0) + (+m.c || 0) + (+m.f || 0);
     if (m.unit === "pct") { const mm = R && !R.blocked ? R.macros : null;
       note.innerHTML = Math.abs(tot - 100) > 0.5 ? `These add up to <strong>${+tot.toFixed(1)}%</strong>. They're scaled to 100%.` : mm ? `At ${fK(R.rec.rows[0].intake)} kcal: <strong>${mm.protein} g protein · ${mm.carbs} g carbs · ${mm.fat} g fat</strong>.${R.autoMacros && mm.protein < R.autoMacros.protein - 10 ? ` That's less protein than the ${R.autoMacros.protein} g suggested for keeping muscle.` : ""}` : ""; }
-    else { const mm = E.macrosFromInput(0, m); note.innerHTML = mm.kcal >= 500 ? `That's about <strong>${fK(mm.kcal)} kcal</strong> a day, now used as what you eat.` : "Enter at least 500 kcal worth of food to use it."; } }
+    else { const mm = E.macrosFromInput(0, m); note.innerHTML = mm.kcal >= 500 ? (S.food.actualOn ? `That's about <strong>${fK(mm.kcal)} kcal</strong> a day, now used as what you eat.` : `That's about <strong>${fK(mm.kcal)} kcal</strong> a day. “Simulate what I actually eat” is off, so the projection follows your plan.`) : "Enter at least 500 kcal worth of food to use it."; } }
   else if (note) note.innerHTML = "";
 }
 function renderAdv() {
@@ -6313,7 +6320,8 @@ function recItems() {
     if (!lifting) out.push({ id: "lift", h: "You'd lose muscle on this cut", b: "Lifting 2–3 times a week is the strongest signal to keep muscle while you lose fat.", eff: eff((r) => `About <b>${fLeanL(r.leanKg - s0.leanKg)}</b> (now ${fLeanL(dL)}) and ${fWd(r.fatKg - s0.fatKg)} fat by week ${fWk(e.day)}.`, REC_APPLY.lift), btn: "Try lifting 2–3× a week" });
     if (S.food.actualOn && S.food.actualProtein !== "high") out.push({ id: "protein", h: "Eat more protein", b: "Around 1 g per lb of goal weight (about 2 g/kg) protects muscle in a deficit.", eff: eff((r) => `About <b>${fLeanL(r.leanKg - s0.leanKg)}</b> (now ${fLeanL(dL)}).`, REC_APPLY.protein), btn: "Try high protein" });
     else if (!S.food.actualOn) out.push({ id: null, h: "Keep protein high", b: "Your plan already assumes about 1 g of protein per lb of goal weight. Hitting it every day is what protects muscle.", eff: "" });
-    if (S.goal.type === "maxloss" || (+S.goal.pace || 0) > 0.45) out.push({ id: "slower", h: "A smaller deficit keeps more muscle", b: "Losing a little slower (a smaller deficit) means less muscle loss, especially when you're already lean.", eff: eff((r) => `About <b>${fLeanL(r.leanKg - s0.leanKg)}</b> and ${fWd(r.fatKg - s0.fatKg)} fat by week ${fWk(e.day)} (now ${fLeanL(dL)}, ${fWd(dF)} fat).`, REC_APPLY.slower), btn: "Try a smaller deficit" });
+    const slowR = S.goal.type === "maxloss" || (+S.goal.pace || 0) > 0.45 ? recSim(REC_APPLY.slower) : null;   // daily-1127: skip it when a smaller deficit changes nothing (e.g. intake already held at the calorie floor), instead of "About −2.5 lb lean (now −2.5 lb lean)"
+    if (slowR && (Math.abs(slowR.leanKg - e.leanKg) > 0.05 || Math.abs(slowR.fatKg - e.fatKg) > 0.05)) out.push({ id: "slower", h: "A smaller deficit keeps more muscle", b: "Losing a little slower (a smaller deficit) means less muscle loss, especially when you're already lean.", eff: eff((r) => `About <b>${fLeanL(r.leanKg - s0.leanKg)}</b> and ${fWd(r.fatKg - s0.fatKg)} fat by week ${fWk(e.day)} (now ${fLeanL(dL)}, ${fWd(dF)} fat).`, REC_APPLY.slower), btn: "Try a smaller deficit" });
   }
   return out;
 }
@@ -6945,7 +6953,7 @@ function renderStrengthCard() {
 }
 function renderGoal() {
   const g = S.goal, b = bfInfo(), p = S.profile;
-  $("#goal-lead").textContent = S.mode === "habits" ? "Pick a goal to compare against. Your projection follows what you actually eat (Step 4)." : "What you'd like to work toward. You'll get instant feedback on whether it's realistic.";
+  $("#goal-lead").textContent = S.mode === "habits" ? `Pick a goal to compare against. Your projection follows what you actually eat (Step ${stepPos(4)}).` : "What you'd like to work toward. You'll get instant feedback on whether it's realistic.";
   for (const inp of $$('input[name="goal.type"]')) {
     const v = inp.value, dis = (v === "maxloss" && b.source === "bmi") || (E.holdsGoal(p.health) && v !== "maintain") || (p.health.edHistory && v === "maxloss");
     inp.disabled = dis; inp.checked = g.type === v;
@@ -7129,7 +7137,7 @@ function feasHtml0() {
   if (!R) return "";
   if (R.blocked) return `<div class="feas danger">${R.blocked.map(esc).join("<br>")}</div>`;
   const g = S.goal, e = endRow(), s = R.main.rows[0], wk = fWk(e.day), fat = e.fatKg - s.fatKg, lean = e.leanKg - s.leanKg;
-  const habitNote = fixedOn() ? `<br><span class="small muted">This is the comparison plan. Your projection follows ${intakeWord()} (Step 4).</span>` : "";
+  const habitNote = fixedOn() ? `<br><span class="small muted">This is the comparison plan. Your projection follows ${intakeWord()} (Step ${stepPos(4)}).</span>` : "";
   const rec = R.rec, re = rec.rows[rec.rows.length - 1];
   const showE = fixedOn() ? re : e;
   const sfat = showE.fatKg - s.fatKg, slean = showE.leanKg - s.leanKg, swk = fWk(showE.day);
@@ -7429,7 +7437,7 @@ function renderFood() {
   $("#food-lead").textContent = S.mode === "habits" ? "Just tell us what you eat on a normal day. Pick one way below." : "One daily target, built for your goal. It adjusts as your numbers change.";
   $("#actual-fields").hidden = !S.food.actualOn;
   const card = $("#rec-card"), used = $("#used-card"), med = $("#med-card");
-  if (!R || R.blocked) { card.innerHTML = `<p class="blocked">Finish your goal on Step 2 to get a target.</p>`; if (used) used.innerHTML = ""; med.hidden = true; $("#psmf-prompt").innerHTML = ""; renderMeals(); return; }
+  if (!R || R.blocked) { card.innerHTML = `<p class="blocked">Finish your goal on Step ${stepPos(2)} to get a target.</p>`; if (used) used.innerHTML = ""; med.hidden = true; $("#psmf-prompt").innerHTML = ""; renderMeals(); return; }
   const r0 = R.rec.rows[0], floor = E.floorOf(S.profile);
   const lossRows = R.rec.rows.filter((r) => !r.holding && !r.dietBreak && !r.end);
   const lastPlan = lossRows[lossRows.length - 1];
@@ -9154,7 +9162,7 @@ function buildPrint() {
   <h2>Next steps</h2><ol>${R.nextSteps.map((n) => `<li><b>${esc(n.title)}.</b> ${esc(n.body)}</li>`).join("")}</ol>
   ${R.warnings.length ? `<h2>Notes &amp; cautions</h2>${R.warnings.map((w) => `<p class="warn">${esc(w.m)}</p>`).join("")}` : ""}
   <h2 class="pb">Week by week</h2><table><thead><tr><th>Week</th><th>Date</th><th>Eat (kcal)</th><th>Burn</th><th>Weight (${uW()})</th><th>Body fat</th><th>Fat</th><th>Lean</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fWk(r.day)}</td><td>${fDate(r.day)}</td><td>${r.end ? "—" : fK(r.intake)}</td><td>${fK(r.tdee)}</td><td>${nW(r.weightKg)}</td><td>${fP(r.bf)}</td><td>${nW(r.fatKg)}</td><td>${nW(r.leanKg)}</td></tr>`).join("")}</tbody></table>
-  <p class="foot"><b>Theosis Health</b> · theosishealth.com · an education company that doesn't provide medical care.<br>Educational tool, not medical advice. These are estimates from population research (Alpert 2005; Hall 2008/2011; Forbes 2000; Mifflin 1990; NHLBI 1998), and your results will differ. Talk with your clinician before major changes, especially if you're pregnant, take glucose-lowering medicine, or have a chronic condition.</p>`;
+  <p class="foot"><b>Theosis Health</b> · theosishealth.com · an education company that doesn't provide medical care.<br>Educational tool, not medical advice. These are estimates from population research (Alpert 2005; Hall 2008; Hall 2011; Forbes 2000; Mifflin 1990; NHLBI 1998), and your results will differ. Talk with your clinician before major changes, especially if you're pregnant, take glucose-lowering medicine, or have a chronic condition.</p>`;
 }
 
 const crop = { img: null, base: 1, zoom: 1, x: 0, y: 0, stream: null, mode: "crop" };
