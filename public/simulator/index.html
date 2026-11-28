@@ -6669,7 +6669,7 @@ const SUM_UNSET = '<span class="sum-unset" aria-label="not set yet">—</span>';
 function sumReachedIdx() { const o = stepOrder(); return Math.max(S.maxPos != null ? S.maxPos : 0, o.indexOf(S.maxStep), 0); }
 function sumStepDone(k) { const o = stepOrder(), i = o.indexOf(k); return (Array.isArray(S.doneSteps) && S.doneSteps.includes(k)) || (i >= 0 && i < sumReachedIdx()); }
 function sumReady() { const you = sumStepDone(1), hb = S.mode === "habits";
-  return { you, burn: you && sumStepDone(3), proj: you && sumStepDone(3) && (hb ? sumStepDone(4) : sumStepDone(2)), goal: hb || sumStepDone(2) || !!(S.goal && (S.goal.touched || S.goal.exactW != null || S.goal.exactBf != null)) }; }
+  return { you, burn: you && sumStepDone(3), proj: you && sumStepDone(3) && (hb ? sumStepDone(4) : sumStepDone(2)), goal: hb || sumStepDone(2) || S.step === 2 || !!(S.goal && (S.goal.touched || S.goal.exactW != null || S.goal.exactBf != null)) }; }
 function sumData() {
   const rd = sumReady(), st = startPerson(), e = rd.proj ? endRow() : null, b = bfInfo(), d = { st, e, b, rd };
   if (!e) return d;
