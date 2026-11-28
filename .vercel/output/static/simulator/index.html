@@ -2044,7 +2044,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
               </div>
               <div class="row">
                 <label class="field" data-field="a1c"><span class="label">Latest lab HbA1c <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
-                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note">A higher A1c often goes with more fat around the organs and liver. If you enter one, the figure moves more of your fat there and less under the skin; your outer size stays the same. Leave it blank and it has no effect.</span></label>
+                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note" style="display:block">A higher A1c often goes with more fat around the organs and liver. If you enter one, the figure moves more of your fat there and less under the skin; your outer size stays the same. Leave it blank and it has no effect.</span></label>
                 <label class="field" data-field="a1cDate"><span class="label">Test date</span>
                     <span class="control"><input type="date" id="a1c-date" aria-describedby="a1c-log-note"></span></label>
               </div>
@@ -3770,9 +3770,9 @@ function nextStepsFor(R) {
     const r0 = R.main.rows[0], deficit = r0.tdee - r0.intake, room = Math.max(0, (r0.ceiling || 0) - deficit), atCeil = deficit > 0 && room < 5;
     const cav = " Evidence caveat: steps and light cardio alone give only modest weight loss in studies.";
     const k = deficit > 0 && !atCeil ? Math.min(full, Math.floor(room / 5) * 5) : full;
-    add(true, "Move a little more instead of eating less", full < 5 ? "Extra steps or cardio burn more calories. Your intake is already at the safe minimum, so match any extra activity with a little more food." + cav
+    add(true, "Move a little more instead of eating less", full < 5 ? "Extra steps or cardio burn more calories. " + (r0.floorBinds ? "Your intake is already at the safe minimum" : "Your target reaches the safe minimum during the plan") + ", so match any extra activity with a little more food." + cav
       : atCeil ? `Your deficit is already at what your stored fat can fuel, so extra steps or cardio (${what}, about ${full} kcal a day) would come from glycogen and protein, not fat. If you add them, eat about ${full} kcal more a day to keep the deficit the same: the same deficit with more food, which can make it easier to reach your protein and nutrient targets and to stick with the plan.` + cav
-      : `Extra steps or cardio burn more calories, so with the same food your daily deficit grows by ${k < full ? "up to " : ""}about ${k} kcal a day (an estimate from the app's model, for ${what}${k < full ? "; that is the most your stored fat can fuel, so eat the rest back" : ""}). Your intake is already at the safe minimum, so this speeds things up without cutting food.` + cav);
+      : `Extra steps or cardio burn more calories, so with the same food your daily deficit grows by ${k < full ? "up to " : ""}about ${k} kcal a day (an estimate from the app's model, for ${what}${k < full ? "; that is the most your stored fat can fuel, so eat the rest back" : ""}). ${r0.floorBinds ? "Your intake is already at the safe minimum" : `Your target steps down to the safe minimum by about week ${Math.max(1, Math.ceil(((R.main.rows.find((r) => r.floorBinds) || {}).day || 7) / 7))}`}, so this speeds things up without cutting food.` + cav);
   }
   add(R.horizon > 16 * 7 && !(R.inp.food.dietBreakEvery > 0) && R.dir === "loss", "Plan a maintenance week every 8–12 weeks", "Short breaks at maintenance calories help adherence and training quality on long plans.");
   add(R.inp.goal.type === "bulk", "Gain about 0.25–0.5% of body weight a week", "Newer lifters can sit near the top of that range. Check your waist every two weeks; if it climbs faster than your weight, trim 100–150 kcal.");
@@ -6460,9 +6460,9 @@ function renderWeekly() {
   let fit = "";
   if (f && f.ok) {
     const dir = f.kcalPerDay < 0 ? "lower" : "higher", pct = Math.abs(Math.round((f.k - 1) * 100));
-    const said = `Your ${f.n} weigh-ins suggest your body burns about <b>${pct}% ${dir}</b> than estimated (about ${Math.abs(f.kcalPerDay)} kcal a day), if you ate close to the plan. Single weigh-ins swing 1–2 lb with water, so this is weighted by how much data you have.`;
+    const said = `Your ${f.n} weigh-ins suggest your body burns about <b>${pct}% ${dir}</b> than estimated (about ${Math.abs(f.kcalPerDay)} kcal a day), ${fixedOn() ? `if you ate about ${fK(fixedKcal())} kcal a day as entered` : "if you ate close to the plan"}. Single weigh-ins swing 1–2 lb with water, so this is weighted by how much data you have.`;
     fit = f.small ? `<p class="refit ok" data-refit="ontrack"><b>You're on track.</b> Your weigh-ins match the plan within normal day-to-day swings, so your target stays the same.</p>`
-      : mode === "adaptive" ? `<p class="refit" data-refit="${dir}">${said}</p><p class="refit-applied" data-refit-applied>${ap ? `Your daily target now follows this: <b>${fK(kcalBase)} → ${fK(kcalNow)} kcal</b>.` : "Updating your daily target…"}</p>`
+      : mode === "adaptive" ? `<p class="refit" data-refit="${dir}">${said}</p><p class="refit-applied" data-refit-applied>${fixedOn() ? `Your projection now uses this burn. Food stays at <b>${fK(fixedKcal())} kcal</b> because you're simulating what you eat.` : ap ? `Your daily target now follows this: <b>${fK(kcalBase)} → ${fK(kcalNow)} kcal</b>.` : "Updating your daily target…"}</p>`
       : `<p class="refit" data-refit="${dir}">${said}</p><p class="hint" data-refit-fixed>Your target stays at <b>${fK(kcalNow)} kcal</b> because you picked a fixed target. Choose <b>Adaptive</b> above to use this.</p>`;
   } else fit = `<p class="hint">${list.length ? esc((f && f.reason) || "Add at least two weekly weigh-ins, two or more weeks apart.") + " " : ""}${mode === "adaptive" ? "After two weigh-ins at least two weeks apart, your target can start adjusting." : "Your weigh-ins are saved and compared with the plan."}</p>`;
   const opt = (v, t, d) => `<button type="button" class="rf-opt" role="radio" aria-checked="${mode === v}" data-refit-mode="${v}"><b>${t}</b><small>${d}</small></button>`;
@@ -6669,7 +6669,7 @@ const SUM_UNSET = '<span class="sum-unset" aria-label="not set yet">—</span>';
 function sumReachedIdx() { const o = stepOrder(); return Math.max(S.maxPos != null ? S.maxPos : 0, o.indexOf(S.maxStep), 0); }
 function sumStepDone(k) { const o = stepOrder(), i = o.indexOf(k); return (Array.isArray(S.doneSteps) && S.doneSteps.includes(k)) || (i >= 0 && i < sumReachedIdx()); }
 function sumReady() { const you = sumStepDone(1), hb = S.mode === "habits";
-  return { you, burn: you && sumStepDone(3), proj: you && sumStepDone(3) && (hb ? sumStepDone(4) : sumStepDone(2)), goal: hb || sumStepDone(2) }; }
+  return { you, burn: you && sumStepDone(3), proj: you && sumStepDone(3) && (hb ? sumStepDone(4) : sumStepDone(2)), goal: hb || sumStepDone(2) || !!(S.goal && (S.goal.touched || S.goal.exactW != null || S.goal.exactBf != null)) }; }
 function sumData() {
   const rd = sumReady(), st = startPerson(), e = rd.proj ? endRow() : null, b = bfInfo(), d = { st, e, b, rd };
   if (!e) return d;
@@ -8628,7 +8628,10 @@ function heroHtml() {
   else { big = `${nW(e.weightKg)}<small>${uW()}</small>`; sub = `<strong>${fP(e.bf)} body fat</strong> after ${fWk(days)} weeks · ${fDate(days, true)}${rangeTxt ? ` · ${rangeTxt}` : ""}`; }
   const dFat = e.fatKg - s.fatKg, dLean = e.leanKg - s.leanKg;
   const how = S.food.psmf ? `on a clinician-guided PSMF (about ${fK(fixedKcal())} kcal a day)` : S.food.actualOn ? `eating about ${fK(fixedKcal())} kcal a day` : "following this plan";
-  const sentence = reached ? `Starting at <strong>${fW(s.weightKg)}</strong> and ${fP(s.bf)} body fat, ${how} gets you to your goal in about <strong>${fWk(R.main.reached)} weeks</strong>: <strong>${fW(e.weightKg)} at ${fP(e.bf)}</strong>, with ${fWd(dFat)} of fat and ${Math.abs(dLean) < 0.23 ? "lean mass essentially held" : dLean > 0 ? `about ${fWd(dLean)} of muscle (an estimate)` : `${fWd(dLean)} of lean mass`}.`
+  const XG = typeof exactGoal === "function" ? exactGoal() : null, dualMiss = reached && XG && XG.dual && Math.abs(e.weightKg - XG.w) > 0.45 ? XG : null;
+  if (dualMiss) sub = sub.replace("to your goal ·", "to your goal's fat level ·");
+  const sentence = dualMiss ? `Starting at <strong>${fW(s.weightKg)}</strong> and ${fP(s.bf)} body fat, ${how} reaches your goal's fat level in about <strong>${fWk(R.main.reached)} weeks</strong>: <strong>${fW(e.weightKg)} at ${fP(e.bf)}</strong>, with ${fWd(dFat)} of fat and ${Math.abs(dLean) < 0.23 ? "lean mass essentially held" : dLean > 0 ? `about ${fWd(dLean)} of muscle (an estimate)` : `${fWd(dLean)} of lean mass`}. That is ${fW(Math.abs(e.weightKg - XG.w))} ${e.weightKg < XG.w ? "under" : "over"} your ${fW(XG.w)} goal weight, because reaching ${fW(XG.w)} at ${fP(XG.bf)} also needs a lean-mass change this plan doesn't make.`
+    : reached ? `Starting at <strong>${fW(s.weightKg)}</strong> and ${fP(s.bf)} body fat, ${how} gets you to your goal in about <strong>${fWk(R.main.reached)} weeks</strong>: <strong>${fW(e.weightKg)} at ${fP(e.bf)}</strong>, with ${fWd(dFat)} of fat and ${Math.abs(dLean) < 0.23 ? "lean mass essentially held" : dLean > 0 ? `about ${fWd(dLean)} of muscle (an estimate)` : `${fWd(dLean)} of lean mass`}.`
     : `After <strong>${fWk(days)} weeks</strong> ${how}, you'd be about <strong>${fW(e.weightKg)} at ${fP(e.bf)} body fat</strong>: ${fWd(dFat)} of fat and ${Math.abs(dLean) < 0.23 ? "lean mass essentially held" : dLean > 0 ? `about ${fWd(dLean)} of muscle (an estimate)` : `${fWd(dLean)} of lean mass`}.`;
   const before = photo ? `<img class="photo" src="${photo}" alt="Your photo (before)">` : FIG.svg(st, { title: `Before: ${fP(b.bf)} body fat` });
   const BD = bandNow(), bandTxt = BD && Math.abs(BD.weightKg.hi - BD.weightKg.lo) > 0.3 ? `<p class="hint band-txt" data-band>Likely range at week ${fWk(days)}: <b>${nW(BD.weightKg.lo)}–${fW(BD.weightKg.hi)}</b>, if your true daily burn is about 8% lower or higher than estimated (shaded on the chart). Even the best prediction equation lands within 10% of measured burn for most, but not all, people (Frankenfield 2005).</p>` : "";
@@ -8659,7 +8662,7 @@ function renderProjection() {
   cta.innerHTML = `<p><b>${R.consult ? "Your plan raised a flag worth a conversation" : "Want help putting this into practice?"}</b>${R.consult ? "Something in your numbers or health check is better handled with a clinician. A consult can make this plan safe for you." : "Book a consult to turn this projection into a supervised, personalized plan."}</p>
   <a class="btn ${R.consult ? "btn-primary" : "btn-ghost"}" href="${CONFIG.CONSULT_URL}" target="_blank" rel="noopener">Book a consult<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
   $("#chart-wrap").innerHTML = chartSvg();
-  $("#tl-note").textContent = S.food.psmf ? "PSMF (clinician-guided)" : S.food.actualOn ? "Your actual intake" : "Your goal's target";
+  $("#tl-note").textContent = S.food.psmf ? "PSMF (clinician-guided)" : S.food.actualOn ? "Your actual intake" : "Your plan's calories";
   $("#table").innerHTML = tableHtml();
   { const sur0 = R.rec.rows[0].intake - Math.round(R.rec.rows[0].tdee);
     const eatHow = sur0 > 5 ? "a small surplus sized to how fast you can build muscle" : changeKind(R.main.rows[0], endRow()) === "hold" || Math.abs(sur0) <= 5 ? "set to about what you burn" : "set so the deficit stays under that week's fat ceiling";
