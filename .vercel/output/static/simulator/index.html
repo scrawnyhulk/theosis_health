@@ -7286,8 +7286,9 @@ function renderLifts() {
     const T = E.LIFT_TYPES[e.type] || E.LIFT_TYPES.hypertrophy, kcal = (+e.min || 0) * (+e.days || 0) / 60 * E.liftRowNet({ type: E.LIFT_TYPES[e.type] ? e.type : "hypertrophy", effort: e.effort || "moderate" }) * w;
     const n = $(`[data-lnote="${i}"]`); if (n) n.textContent = `${T.desc} · ≈ ${fK(kcal)} kcal a week`; });
   $("#lift-add").hidden = L.length >= 5;
-  const t = E.weeklyTraining(m), gp = E.liftGainFreq(t.liftX || 0), base = E.liftGainFreq(4);
-  $("#lift-sum").innerHTML = t.liftSessions > 0 ? `${t.liftSessions} session${t.liftSessions === 1 ? "" : "s"} and ${Math.round(t.liftMin)} minutes a week. Muscle-gain rate about <strong>${Math.round(gp / base * 100)}%</strong> of a full 4-session program; ${t.liftXr >= 4 ? "full" : t.liftXr >= 2 ? "strong" : t.liftXr >= 1 ? "partial" : "little"} protection of muscle in a deficit.` : "Add minutes and days to count your lifting.";
+  const fromLog = (() => { try { return !!(window.LiftLog && window.LiftLog.active && window.LiftLog.active()); } catch (e) { return false; } })();   // daily-1129: log on = describe the log, not the paused rows
+  const t = E.weeklyTraining(fromLog ? modeMove(m) : m), gp = E.liftGainFreq(t.liftX || 0), base = E.liftGainFreq(4);
+  $("#lift-sum").innerHTML = t.liftSessions > 0 ? `${fromLog ? `From your lifting log: about ${(Math.round(t.liftSessions * 10) / 10).toFixed(1)} sessions` : `${t.liftSessions} session${t.liftSessions === 1 ? "" : "s"}`} and ${Math.round(t.liftMin)} minutes a week. Muscle-gain rate about <strong>${Math.round(gp / base * 100)}%</strong> of a full 4-session program; ${t.liftXr >= 4 ? "full" : t.liftXr >= 2 ? "strong" : t.liftXr >= 1 ? "partial" : "little"} protection of muscle in a deficit.` : "Add minutes and days to count your lifting.";
 }
 function renderMove() { syncLiftRir();   // proposals-1125
   const m = S.move;
