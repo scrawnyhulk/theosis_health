@@ -3775,8 +3775,8 @@ function nextStepsFor(R) {
       : `Extra steps or cardio burn more calories, so with the same food your daily deficit grows by ${k < full ? "up to " : ""}about ${k} kcal a day (an estimate from the app's model, for ${what}${k < full ? "; that is the most your stored fat can fuel, so eat the rest back" : ""}). ${r0.floorBinds ? "Your intake is already at the safe minimum" : `Your target steps down to the safe minimum by about week ${Math.max(1, Math.ceil(((R.main.rows.find((r) => r.floorBinds) || {}).day || 7) / 7))}`}, so this speeds things up without cutting food.` + cav);
   }
   add(R.horizon > 16 * 7 && !(R.inp.food.dietBreakEvery > 0) && R.dir === "loss", "Plan a maintenance week every 8–12 weeks", "Short breaks at maintenance calories help adherence and training quality on long plans.");
-  add(R.inp.goal.type === "bulk", "Gain about 0.25–0.5% of body weight a week", "Newer lifters can sit near the top of that range. Check your waist every two weeks; if it climbs faster than your weight, trim 100–150 kcal.");
-  add(R.inp.goal.type === "bulk", "Plan a short cut afterwards", "A muscle-building phase adds some fat. Many lifters follow 3–6 months of building with 4–8 weeks of fat loss to show the new muscle.");
+  add(R.inp.goal.type === "bulk" && tr.liftSessions > 0, "Gain about 0.25–0.5% of body weight a week", "Newer lifters can sit near the top of that range. Check your waist every two weeks; if it climbs faster than your weight, trim 100–150 kcal.");
+  add(R.inp.goal.type === "bulk" && tr.liftSessions > 0, "Plan a short cut afterwards", "A muscle-building phase adds some fat. Many lifters follow 3–6 months of building with 4–8 weeks of fat loss to show the new muscle.");
   const gm = R.inp.goal.gainMode, toLean = "switch to Lean";   // v7.7.59: gain tips skip Build muscle (max), which has its own (it used to get the Lean tip too)
   add(R.dir === "gain" && R.inp.goal.type !== "bulk" && gm === "moderate" && tr.liftSessions > 0, "Aim for about 0.25–0.5% body-weight gain per week", `Check your waist every two weeks; if it climbs, ${toLean}.`);
   add(R.dir === "gain" && R.inp.goal.type !== "bulk" && gm === "lean" && tr.liftSessions > 0, "Aim for about 0.25% body-weight gain per week (less if you're advanced)", "If the scale climbs faster than that, trim 100–150 kcal. Most of the extra would be fat.");
@@ -3789,7 +3789,7 @@ function nextStepsFor(R) {
     const mr0 = R.main.rows, dW = Math.abs(mr0[mr0.length - 1].weightKg - mr0[0].weightKg), steadyW = dW < 2.5;
     add(R.inp.goal.type === "recomp" && steadyW, "Track waist and strength, not just the scale", "In a recomposition the scale barely moves. A shrinking waist and rising lifts show it's working.");
     add(R.inp.goal.type === "maintain" && steadyW, tr.liftSessions > 0 ? "Track waist and strength, not just the scale" : "Track your waist, not just the scale", tr.liftSessions > 0 ? "Your weight should hold about steady, so a shrinking waist and rising lifts show it's working." : "Your weight should hold about steady, so your waist is the better guide to change."); }
-  add(true, "Judge the weekly average, not one weigh-in", "Water and salt swing the scale 1–3 lb day to day. Weigh daily if you like, and log your weekly average in the Weekly check-in on this page. Re-run this plan every 4–6 weeks with fresh numbers.");
+  add(true, "Judge the weekly average, not one weigh-in", `Water and salt swing the scale ${R.inp.units === "metric" ? "0.5–1.5 kg" : "1–3 lb"} day to day. Weigh daily if you like, and log your weekly average in the Weekly check-in on this page. Re-run this plan every 4–6 weeks with fresh numbers.`);
   return S;
 }
 
@@ -5836,7 +5836,7 @@ const ASSUME_TXT = "Counts your current activity, with no lifting yet. You can a
 /* v7.7.56: before the Move step is visited, use the same Move defaults the step starts with (no lifting), so the Goal-step
    estimate doesn't change once you pass Move. (Was: assume 2–3 lifts a week until Move was visited.) */
 function effMove() { return modeMove(S.move); }
-function engineInput() { const i = engineInput0(); const wt = typeof weightTrend === "function" ? weightTrend() : null; if (wt) i.weightTrend = wt.dir; return i; }
+function engineInput() { const i = engineInput0(); i.units = S.units;   /* daily-1130: lets engine-side wording (next steps) use kg */ const wt = typeof weightTrend === "function" ? weightTrend() : null; if (wt) i.weightTrend = wt.dir; return i; }
 function engineInput0() {
   const p = S.profile, b = bfInfo(), g = S.goal, gainT = g.type === "gain" && g.gainTargetKg > 0, isT = g.type === "targetBf" || g.type === "targetWeight" || gainT;
   { // daily-1127: the pre-filled "what you eat" calories were computed once, often from the placeholder profile before any body numbers were typed
@@ -6460,7 +6460,7 @@ function renderWeekly() {
   let fit = "";
   if (f && f.ok) {
     const dir = f.kcalPerDay < 0 ? "lower" : "higher", pct = Math.abs(Math.round((f.k - 1) * 100));
-    const said = `Your ${f.n} weigh-ins suggest your body burns about <b>${pct}% ${dir}</b> than estimated (about ${Math.abs(f.kcalPerDay)} kcal a day), ${fixedOn() ? `if you ate about ${fK(fixedKcal())} kcal a day as entered` : "if you ate close to the plan"}. Single weigh-ins swing 1–2 lb with water, so this is weighted by how much data you have.`;
+    const said = `Your ${f.n} weigh-ins suggest your body burns about <b>${pct}% ${dir}</b> than estimated (about ${Math.abs(f.kcalPerDay)} kcal a day), ${fixedOn() ? `if you ate about ${fK(fixedKcal())} kcal a day as entered` : "if you ate close to the plan"}. Single weigh-ins swing ${imp() ? "1–2 lb" : "0.5–1 kg"} with water, so this is weighted by how much data you have.`;
     fit = f.small ? `<p class="refit ok" data-refit="ontrack"><b>You're on track.</b> Your weigh-ins match the plan within normal day-to-day swings, so your target stays the same.</p>`
       : mode === "adaptive" ? `<p class="refit" data-refit="${dir}">${said}</p><p class="refit-applied" data-refit-applied>${fixedOn() ? `Your projection now uses this burn. Food stays at <b>${fK(fixedKcal())} kcal</b> because you're simulating what you eat.` : ap ? `Your daily target now follows this: <b>${fK(kcalBase)} → ${fK(kcalNow)} kcal</b>.` : "Updating your daily target…"}</p>`
       : `<p class="refit" data-refit="${dir}">${said}</p><p class="hint" data-refit-fixed>Your target stays at <b>${fK(kcalNow)} kcal</b> because you picked a fixed target. Choose <b>Adaptive</b> above to use this.</p>`;
@@ -7159,8 +7159,8 @@ function feasHtml0() {
   const as = assumed ? ` <span class="assume">${ASSUME_TXT}</span>` : "";
   if (g.type === "maxloss" || g.type === "steady") return `<div class="feas"><b>${fWd(sfat)} of fat in ${swk} weeks</b>, about ${fW(Math.abs(sfat) / Math.max(1, swk))} of fat a week (${fW(Math.abs(sfat + slean) / Math.max(1, swk))} on the scale), ending near ${fP(showE.bf)} body fat. Lean mass: ${fWd(slean)}.${as}${noLift ? " Adding lifting would protect more muscle." : ""}${habitNote}</div>`;
   if (g.type === "recomp") return `<div class="feas ${noLift ? "warn" : ""}"><b>Over ${swk} weeks: ${fWd(sfat)} fat and ${fWd(slean)} lean</b> (estimates). The scale moves only ${fWd(showE.weightKg - s.weightKg)}.${as}${noLift ? " Without lifting, the plan doesn't count any muscle gain, so add lifting on the Move step to include it." : ""}${habitNote}</div>`;
-  if (g.type === "bulk") { const sur = R.rec.rows[0].intake - Math.round(R.rec.rows[0].tdee);
-    return `<div class="feas ${noLift ? "warn" : ""}">${noLift ? "<b>Muscle gain needs resistance training.</b> Add it on the Move step; without it the plan holds at maintenance." : `<b>Over ${swk} weeks: ${fWd(slean)} lean and ${fWd(sfat)} fat</b> (estimates), ending near ${fP(showE.bf)} body fat (from ${fP(s.bf)}). A surplus of about ${fK(Math.max(0, sur))} kcal a day supports a higher muscle-gain rate than Lean muscle gain, so more of the gain is muscle. Some of the extra food is still stored as fat.`}${as}${habitNote}</div>`; }
+  if (g.type === "bulk") { const sur = R.rec.rows[0].intake - Math.round(R.rec.rows[0].tdee), noLiftB = noLift || E.weeklyTraining(R.inp.move || S.move).liftSessions === 0;   // daily-1130: with no lifting yet (Move defaults) the plan holds at maintenance, so don't describe a 0 kcal surplus
+    return `<div class="feas ${noLiftB ? "warn" : ""}">${noLiftB ? "<b>Muscle gain needs resistance training.</b> Add it on the Move step; without it the plan holds at maintenance." : `<b>Over ${swk} weeks: ${fWd(slean)} lean and ${fWd(sfat)} fat</b> (estimates), ending near ${fP(showE.bf)} body fat (from ${fP(s.bf)}). A surplus of about ${fK(Math.max(0, sur))} kcal a day supports a higher muscle-gain rate than Lean muscle gain, so more of the gain is muscle. Some of the extra food is still stored as fat.`}${noLiftB ? "" : as}${habitNote}</div>`; }
   if (g.type === "gain") { const ceil = R.main.ceilingHit ? ` You reach your ${fP(g.bfCeiling)} body-fat ceiling around week ${fWk(R.main.ceilingHit)}, so the plan holds there.` : "";
     const liftOff = E.weeklyTraining(S.move).liftSessions === 0;
     return `<div class="feas ${liftOff || g.gainMode === "fast" ? "warn" : ""}">${liftOff && g.gainMode !== "fast" ? "<b>Muscle gain needs resistance training.</b> Add it on the Move step." : `<b>Over ${swk} weeks: ${fWd(slean)} lean and ${fWd(sfat)} fat</b> (estimates), ${gainShare(s, showE)} of the gain as muscle, <b>ending at ${fP(showE.bf)} body fat</b> (from ${fP(s.bf)}), on a ${g.gainMode === "fast" ? "larger surplus that adds more fat" : g.gainMode === "moderate" ? "medium surplus, with a bit more muscle and more fat than Lean" : gainModeOf(g) === "hold" ? "small surplus that keeps body fat % steady" : "small surplus, so the scale moves slowly and body fat stays lower than on Build muscle (max)"}.${ceil}${(() => { const e = (S.move && S.move.experience) || "beginner", a = +S.profile.age || 0, y = e !== "beginner", o = a >= 40; return y || o ? ` Gains are slower ${y ? "after years of lifting" : ""}${y && o ? " and " : ""}${o ? "with age" : ""}.` : ""; })()}${as}`}${habitNote}</div>`; }
@@ -9100,7 +9100,7 @@ function renderFit() {
       <div class="fit-btns"><button type="button" class="btn btn-steel" data-fit="goal" data-fit-goal="${alt.goal}">Change goal to ${esc(GOAL_LABEL(alt.goal))}</button>${f.want ? `<button type="button" class="btn btn-primary" data-fit="kcal" data-fit-kcal="${fixKcalFor(f.want, f)}">Adjust calories to ${fK(fixKcalFor(f.want, f))} kcal</button>` : ""}</div></div>`; }
     else if (f && f.mismatch) h += `<div class="fit-banner fit-mismatch" role="status"><p><strong>Your calories fit ${esc(f.band.name.toLowerCase())} better than ${esc(GOAL_LABEL(S.goal.type).toLowerCase())}.</strong> ${fK(f.intake)} kcal is ${pctTxt(f.pct)} vs your maintenance (~${fK(Math.round(f.maint / 10) * 10)}).${gainUnderTxt(f)}</p>
       <div class="fit-btns"><button type="button" class="btn btn-steel" data-fit="goal" data-fit-goal="${f.band.goal}">Change goal to ${esc(GOAL_LABEL(f.band.goal))}</button>${f.want && S.food.actualOn ? `<button type="button" class="btn btn-primary" data-fit="kcal" data-fit-kcal="${fixKcalFor(f.want, f)}">${f.want.mid > f.band.mid ? "Add" : "Reduce"} calories (${fK(fixKcalFor(f.want, f))} kcal)</button>` : ""}</div></div>`;
-    if (f && st === 4) h += `<p class="hint fit-line">Your intake: <strong>${fK(f.intake)} kcal</strong> = ${pctTxt(f.pct)} of your estimated maintenance (${fK(Math.round(f.maint))} kcal), in the <strong>${esc(f.band.name)}</strong> range.</p>` + bandTable(f.band);
+    if (f && st === 4) h += `<p class="hint fit-line">Your intake: <strong>${fK(f.intake)} kcal</strong> ${Math.round(f.pct * 100) === 0 ? "is about the same as" : `= ${pctTxt(f.pct)} of`} your estimated maintenance (${fK(Math.round(f.maint))} kcal), in the <strong>${esc(f.band.name)}</strong> range.</p>` + bandTable(f.band);
     el.innerHTML = h; el.hidden = !h; } }
 const GOAL_LABEL = (t) => (E.GOALS && E.GOALS[t] ? E.GOALS[t].label : t);
 function fitAction(t) {
@@ -9789,7 +9789,10 @@ function tnToProj(sel, openSel) {
   const started = S.maxStep > 1 || S.goal.touched; if (!started) { go(0); return; }
   go(Math.max(1, Math.min(5, S.maxStep >= 5 ? 5 : S.maxStep)));
   if (S.step !== 5) return;
-  requestAnimationFrame(() => { if (openSel) { const d = $(openSel); if (d) d.open = true; } const el = $(sel); if (el && !el.hidden) { el.scrollIntoView({ block: "start" }); const h = el.querySelector("h2, summary"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } } });
+  requestAnimationFrame(() => { if (openSel) { const d = $(openSel); if (d) d.open = true; } const el = $(sel);
+    /* daily-1130: the check-in and recap now sit inside folded rows ("More about your plan", "See all your answers"); open them first, or the link only scrolls to the top of the Projection */
+    for (let d = el && el.parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS" && !d.open) d.open = true;
+    if (el && !el.hidden) { el.scrollIntoView({ block: "start" }); const h = el.querySelector("h2, summary"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } } });
 }
 /* v7.7.56: Workout log = the lifting log on the Move step (Advanced, Custom lifting). Opens it without changing the plan. */
 function tnToLifts() {
