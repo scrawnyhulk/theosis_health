@@ -2045,7 +2045,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
               </div>
               <div class="row">
                 <label class="field" data-field="a1c"><span class="label">Latest lab HbA1c <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
-                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note" style="display:block">A higher A1c often goes with more fat around the organs and liver. If you enter one, the figure moves more of your fat there and less under the skin; your outer size stays the same. Leave it blank and it has no effect.</span></label>
+                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note" style="display:block">A higher A1c often goes with more fat around the organs and liver. Your A1c is used for the fat-threshold goal and the lab story; where the figure places your fat mainly follows the diabetes answer above. Leave it blank and it has no effect.</span></label>
                 <label class="field" data-field="a1cDate"><span class="label">Test date</span>
                     <span class="control"><input type="date" id="a1c-date" aria-describedby="a1c-log-note"></span></label>
               </div>
@@ -4817,7 +4817,8 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
     const liver = inp.fattyLiver === "yes";
     if (liver) raw += add(0.4, "Fatty liver usually travels with fat around the organs", `Because you have a fatty liver, ${ORG}.`);
     // normal glucose (no diabetes and a normal A1c, or a normal A1c with no diagnosis given) at a high body fat / BMI -> subcutaneous lean
-    const normGlu = inp.diabetes !== "t2" && inp.diabetes !== "t1" && inp.diabetes !== "prediabetes" && inp.diabetes === "none"   /* v7.6.56: self-selected status only, never the A1c */;
+    const normGlu = inp.diabetes !== "t2" && inp.diabetes !== "t1" && inp.diabetes !== "prediabetes" && inp.diabetes === "none"   /* v7.6.56: self-selected status only, never the A1c */
+      && !(a1c != null && a1c >= 5.7);   /* daily-1201: the A1c still never sets a status, but a typed A1c of 5.7%+ must not be described as "normal blood sugar" */
     const bf = +inp.bf || 0, hiBf = bf >= (sex === "f" ? 38 : 28), vhiBf = bf >= (sex === "f" ? 43 : 35);
     let subq = 0;
     if (normGlu && (bmi >= 35 || vhiBf)) subq = -0.5; else if (normGlu && (bmi >= 30 || hiBf)) subq = -0.35;
@@ -8642,7 +8643,7 @@ function heroHtml() {
   return `<p class="eyebrow card-eyebrow">${S.food.psmf ? "PSMF projection" : S.food.actualOn ? "Where your habits lead" : "Your plan"} · ${headingOutcome()}</p>
   <div class="result-hero mt1"><div><div class="big">${big}</div><p class="big-sub">${sub}</p></div><p class="summary">${sentence}${stopTxt}</p></div>
   ${photoPairHtml()}
-  <div class="stats">${stat("Weight", nW(s.weightKg), nW(e.weightKg), fWd(e.weightKg - s.weightKg), "")}${stat("Body fat", fP(s.bf), fP(e.bf), `${(e.bf - s.bf > 0 ? "+" : "")}${(e.bf - s.bf).toFixed(1)} points`, "")}
+  <div class="stats">${stat("Weight", nW(s.weightKg), nW(e.weightKg), fWd(e.weightKg - s.weightKg), "")}${stat("Body fat", fP(s.bf), fP(e.bf), (() => { const d = Math.round((e.bf - s.bf) * 10) / 10; return d === 0 ? "±0 points" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} points`; })(), "")}
   ${stat("Fat", nW(s.fatKg), nW(e.fatKg), fWd(dFat), "")}${dLean > 0.1 ? `<div class="stat"><div class="k">Muscle</div><div class="v">${fWd(dLean)}</div><div class="d">estimate; varies by person</div></div>` : stat("Lean", nW(s.leanKg), nW(e.leanKg), fWd(dLean), "")}</div>
   ${CONFIG.FIG3D && webgl() ? anatReadHtml(s, e) : ""}
   ${takeawaysHtml(bandTxt)}`;
