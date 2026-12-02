@@ -6457,10 +6457,11 @@ function pftLadder() {
   }
   return { e, steps, stages: R.dir === "loss" ? PF.stages(e, rows) : [], recheck: steps.some((s) => s.kind === "lab") };
 }
+const planWkN = () => { const rr = R && R.main && R.main.rows; return rr && rr.length ? Math.max(1, Math.round(rr[rr.length - 1].day / 7)) : 0; };
 const wkTxt = (w) => (!w ? "" : w.hi == null ? `week ${w.lo} or later` : w.hi === w.lo ? `week ${w.lo}` : `weeks ${w.lo}–${w.hi}`);
 function stepWhen(s) {
   if (s.kind === "lab" && !s.lossPct) return s.text;
-  if (s.kind === "lab") return s.when ? `In studies, people losing about ${s.when.pct[0]}–${s.when.pct[1]}% of body weight often saw this. Your plan reaches ${s.when.pct[0]}% loss around ${s.when.weeks ? wkTxt(s.when.weeks) : "after this plan ends"}.` : "Weight loss isn't the main lever for this one.";
+  if (s.kind === "lab") return s.when ? `In studies, people losing about ${s.when.pct[0]}–${s.when.pct[1]}% of body weight often saw this. ${s.when.weeks ? `Your plan reaches ${s.when.pct[0]}% loss around ${wkTxt(s.when.weeks)}.` : R && R.dir === "loss" ? `Your plan doesn't reach ${s.when.pct[0]}% loss within its ${planWkN()} weeks.` : "Your current plan doesn't lose weight, so it doesn't get there."}` : "Weight loss isn't the main lever for this one.";
   return s.when && s.when.weeks ? `Your plan's projection reaches this around ${wkTxt(s.when.weeks)} (estimate; your weigh-ins and tape decide).` : "Not reached within this plan.";
 }
 function fmtStep(s, v) { return s.unit === "kg" ? fW(v) : s.unit === "cm" ? `${lenToDisp(v)} ${imp() ? "in" : "cm"}` : `${v}${s.unit === "%" ? "%" : s.unit ? " " + s.unit : ""}`; }
@@ -8794,7 +8795,7 @@ function projClean() {
   if (storyRow) storyRow.hidden = true;   /* merged into Why? Learn more; content is kept, not cut */
   if (slot && sc && sc.parentNode !== slot) slot.appendChild(sc);
   /* 3. recap: the answer list folds, the Print / Edit / Clear buttons stay visible */
-  const rc = $("#recap-card"), dl = $("#recap"); if (rc && dl && !dl.closest("#pc-recap")) { const d = document.createElement("details"); d.id = "pc-recap"; d.className = "pc-sub"; d.innerHTML = "<summary>See all your answers in one list</summary>"; dl.before(d); d.appendChild(dl); }
+  const rc = $("#recap-card"), dl = $("#recap"); if (rc && dl && !dl.closest("#pc-recap")) { const d = document.createElement("details"); d.id = "pc-recap"; d.className = "pc-sub"; d.innerHTML = "<summary>See your main answers in one list</summary>"; dl.before(d); d.appendChild(dl); }
   pcHsSync();
   if (hs && !hs.dataset.pcObs && window.MutationObserver) { hs.dataset.pcObs = "1"; new MutationObserver(pcHsSync).observe(hs, { childList: true }); }   /* the snapshot card loads and re-renders after this runs */
   if (!projClean.t) projClean.t = setTimeout(() => { projClean.t = 0; if (S.step === 5) projClean(); }, 600);   /* the snapshot card loads a moment later */
@@ -9176,7 +9177,7 @@ function renderFit() {
       <div class="fit-btns"><button type="button" class="btn btn-steel" data-fit="goal" data-fit-goal="${alt.goal}">Change goal to ${esc(GOAL_LABEL(alt.goal))}</button>${f.want ? `<button type="button" class="btn btn-primary" data-fit="kcal" data-fit-kcal="${fixKcalFor(f.want, f)}">Adjust calories to ${fK(fixKcalFor(f.want, f))} kcal</button>` : ""}</div></div>`; }
     else if (f && f.mismatch) h += `<div class="fit-banner fit-mismatch" role="status"><p><strong>Your calories fit ${esc(f.band.name.toLowerCase())} better than ${esc(GOAL_LABEL(S.goal.type).toLowerCase())}.</strong> ${fK(f.intake)} kcal is ${pctTxt(f.pct)} vs your maintenance (~${fK(Math.round(f.maint / 10) * 10)}).${gainUnderTxt(f)}</p>
       <div class="fit-btns"><button type="button" class="btn btn-steel" data-fit="goal" data-fit-goal="${f.band.goal}">Change goal to ${esc(GOAL_LABEL(f.band.goal))}</button>${f.want && S.food.actualOn ? `<button type="button" class="btn btn-primary" data-fit="kcal" data-fit-kcal="${fixKcalFor(f.want, f)}">${f.want.mid > f.band.mid ? "Add" : "Reduce"} calories (${fK(fixKcalFor(f.want, f))} kcal)</button>` : ""}</div></div>`;
-    if (f && st === 4) h += `<p class="hint fit-line">Your intake: <strong>${fK(f.intake)} kcal</strong> ${Math.round(f.pct * 100) === 0 ? "is about the same as" : `= ${pctTxt(f.pct)} of`} your estimated maintenance (${fK(Math.round(f.maint))} kcal), in the <strong>${esc(f.band.name)}</strong> range.</p>` + bandTable(f.band);
+    if (f && st === 4) h += `<p class="hint fit-line">${userIntake() ? "Your intake" : "Your target"}: <strong>${fK(f.intake)} kcal</strong> ${Math.round(f.pct * 100) === 0 ? "is about the same as" : `= ${pctTxt(f.pct)} of`} your estimated maintenance (${fK(Math.round(f.maint))} kcal), in the <strong>${esc(f.band.name)}</strong> range.</p>` + bandTable(f.band);
     el.innerHTML = h; el.hidden = !h; } }
 const GOAL_LABEL = (t) => (E.GOALS && E.GOALS[t] ? E.GOALS[t].label : t);
 function fitAction(t) {
