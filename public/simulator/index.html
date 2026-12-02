@@ -1652,7 +1652,7 @@ html.nofig:not(.pc-clean) #fig-card{margin-top:1rem}
 <body>
 <!-- v7.6.69: charcoal/slate app background (grain texture removed) + simulation-trend hero -->
 <!-- v7.6.68 perf: consent runs first so the terms screen shows while the rest of the page streams in -->
-<script src="assets/liftlog.js?v=7765"></script>
+<script src="assets/liftlog.js?v=7766"></script>
 <script>
 /* v7.2 Required consent (clickwrap). Wording is versioned (see VERSION).
    v7.6.2: one scrollable screen of grouped terms + a single "I've read and agree" checkbox + Accept; optional opt-ins for photos (with written biometric consent, Illinois BIPA)
@@ -2045,7 +2045,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
               </div>
               <div class="row">
                 <label class="field" data-field="a1c"><span class="label">Latest lab HbA1c <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
-                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note" style="display:block">A higher A1c often goes with more fat around the organs and liver. Your A1c is used for the fat-threshold goal and the lab story; where the figure places your fat mainly follows the diabetes answer above. Leave it blank and it has no effect.</span></label>
+                    <span class="control"><input data-f="a1c" inputmode="decimal" placeholder="e.g. 5.9"><span class="unit">%</span></span><span class="err"></span><span class="hint" id="a1c-log-note"></span><span class="hint adv-only a1c-split-note" style="display:block">A higher A1c often goes with more fat around the organs and liver. If this number doesn't match the diabetes answer above, a note appears and we use your answer for both the fat pattern and the threshold estimate. If you left that answer as unsure, 6.5% or higher (or a fasting glucose of 126 or more) counts as diabetes, and 5.7–6.4% (or 100–125) as prediabetes. Leave it blank and it has no effect.</span></label>
                 <label class="field" data-field="a1cDate"><span class="label">Test date</span>
                     <span class="control"><input type="date" id="a1c-date" aria-describedby="a1c-log-note"></span></label>
               </div>
@@ -2303,13 +2303,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
             <div id="burn"></div>
             <div class="adv-only adv-block" id="known-burn">
               <p class="label">Measured numbers <span class="adv-tag">Advanced</span></p>
-              <div class="row">
+              <p class="hint">If you have a number from a test, enter one of these — a resting burn (from a breathing or metabolic test) or a measured total daily burn, not both. The number you type is the one we use.</p>
+              <div class="seg sm" role="radiogroup" aria-label="Which measured number" id="burn-kind">
+                <label><input type="radio" name="food.burnKind" value="rmr"><span>Resting burn</span></label>
+                <label><input type="radio" name="food.burnKind" value="tdee"><span>Total daily burn</span></label>
+              </div>
+              <div class="row" id="burn-rmr-field">
                 <label class="field" data-field="rmr"><span class="label">Resting burn (RMR)</span>
                   <span class="control"><input data-f="rmr" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
+              </div>
+              <div class="row" id="burn-tdee-field" hidden>
                 <label class="field" data-field="tdeeKnown"><span class="label">Total daily burn</span>
                   <span class="control"><input data-f="tdeeKnown" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
               </div>
-              <p class="hint">RMR from a metabolic test (indirect calorimetry). Total burn from weeks of tracked food and steady weight. Either one calibrates the model to you.</p>
+              <div id="bmr-eq-wrap">
+                <label class="field"><span class="label">How resting burn is estimated</span>
+                  <span class="control"><select data-sel="food.bmrEq"><option value="mifflin">Mifflin-St Jeor (standard)</option><option value="katch" id="bmr-katch-opt">Katch-McArdle (from lean mass)</option></select></span>
+                  <span class="hint" id="bmr-eq-note" hidden></span>
+                </label>
+              </div>
             </div>
           </div>
         </section>
@@ -2420,7 +2432,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                       <option value="0">None</option><option value="6">1 week at maintenance every 6 weeks</option><option value="8">1 week at maintenance every 8 weeks</option><option value="12">1 week at maintenance every 12 weeks</option>
                     </select></span><span class="hint">Planned weeks at maintenance can help adherence on long diets (Byrne et al., 2018).</span></label>
                 </div>
-                <label class="field"><span class="label">BMR equation</span>
+                <label class="field" id="food-bmr-wrap" hidden><span class="label">BMR equation</span>
                   <span class="control"><select data-sel="food.bmrEq">
                     <option value="mifflin">Mifflin-St Jeor (age, height, sex)</option><option value="katch">Katch-McArdle (uses your lean mass)</option>
                   </select></span><span class="hint">Mifflin-St Jeor is the general standard. Katch-McArdle fits better when body fat % is measured accurately.</span></label>
@@ -2572,11 +2584,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
         <p><strong>Progress photos (v6.3).</strong> Check-in photos you add under <em>See it on your photo</em> are tagged with the week you're at. The newest one restarts the rest of the projection from your entered weight and body fat (or from the plan's values for that week if you leave them blank), with the same goal, food and training, and any deadline or time window shortened by the weeks already done. Photos are shrunk and kept only in this browser (IndexedDB) until you remove them; export and import use a JSON file you control.</p>
         <p><strong>Where you gain it first (v6.3).</strong> For gain goals (lean gain, build muscle, a higher target weight) the regional section shows where things go on instead. New lean mass (mostly muscle) goes where you train; with full-body lifting it is split by where skeletal muscle sits, about 55% legs and glutes and 45% upper body for men (60/40 for women; Janssen 2000), an estimate. Fat that comes with a gain follows the same power-law pattern in reverse, so it returns first to your usual storage areas: the belly and around the organs for most men, the hips and thighs for women before menopause and the belly after (Karpe &amp; Pinnick 2015; Lovejoy 2008). Recomposition shows fat coming off and muscle going on together.</p>
         <p><strong>Where you lose it first.</strong> Each depot follows a power law of the engine's total fat mass (after Hallgreen &amp; Hall 2008), so the before, week-N and goal figures all come from the same trajectory. Visceral fat falls about 1.2–1.3× faster than total fat early on (power-law exponent about 1.3 from Hallgreen &amp; Hall 2008), and the gap narrows with larger losses (Chaston &amp; Dixon 2008). In kilograms, most of the fat lost still comes from under the skin (Merlotti 2017). Hip and thigh fat is the most stubborn, especially in women (Karpe &amp; Pinnick 2015). Liver fat falls fastest (Lim 2011) and is only drawn, not reported as a number. All of these are population-average estimates, not measurements. DEXA or MRI can measure them.</p>
-        <p><strong>Fat pattern: medical facts first (v5).</strong> The "where you carry it" score blends signals, with medical facts weighted more than self-report. Type 2 diabetes or an A1c of 6.5% or more pushes strongly toward fat around the organs (+0.8); prediabetes or an A1c of 5.7–6.4% moderately (+0.4); fatty liver +0.4. High body fat or BMI with a normal A1c and no diabetes points to mostly under-the-skin fat (−0.35, or −0.5 at BMI 35+ / body fat 35%+ men, 43%+ women). Waist-to-height ratio adds its own term, and 0.6 or more (a waist over 60% of your height) adds +0.25 toward organ fat (NICE NG246). Your own answers and a photo still count, at 0.6× when medical facts are present. The one-line "why" names the strongest reason.</p>
+        <p><strong>Fat pattern: medical facts first (v5).</strong> The "where you carry it" score blends signals, with medical facts weighted more than self-report. Type 2 diabetes (the answer you selected, or an A1c of 6.5% or more / fasting glucose of 126 or more when you left the answer as unsure) pushes strongly toward fat around the organs (+0.8); prediabetes or an A1c of 5.7–6.4% / fasting glucose 100–125, when the answer is unsure, moderately (+0.4). If you selected no diabetes, a high A1c or fasting glucose does not change that status (a note appears). Fatty liver +0.4. High body fat or BMI with no diabetes and labs that don't disagree points to mostly under-the-skin fat (−0.35, or −0.5 at BMI 35+ / body fat 35%+ men, 43%+ women). Waist-to-height ratio adds its own term, and 0.6 or more (a waist over 60% of your height) adds +0.25 toward organ fat (NICE NG246). Your own answers and a photo still count, at 0.6× when medical facts are present. The one-line "why" names the strongest reason.</p>
         <p><strong>Cardio types (v5).</strong> Burn = net MET × body weight (kg) × hours, where net MET is the 2011 Compendium value minus 1 (the resting part is already in your daily burn). Easy / moderate / hard: walking 2.8 / 3.5 / 5.0; incline walking 5.3 / 6.5 / 8.0 (moderate interpolated); cycling 4.8 / 6.8 / 8.8; running 8.3 / 9.8 / 11.0; rowing 4.8 / 7.0 / 8.5; swimming 5.8 / 8.3 / 9.8; HIIT 4.3 / 8.0 / 9.0; sports 4.0 / 6.0 / 8.0. In Advanced, cardio can be entered by average heart rate (Keytel 2005), by pace (ACSM walking and running equations) or as watch calories, which are used as given (watches often overestimate).</p>
         <p><strong>Advanced mode (v5).</strong> Lifting style, hard sets per week (default 10) and how close sets go to failure scale the muscle-gain rate modestly (0.5–1.2×: more weekly sets build more muscle, with diminishing returns past about 10; Schoenfeld 2017; Pelland 2026. Training closer to failure helps a little; Refalo 2023; Robinson 2024) and the lifting burn. A measured resting burn or total burn calibrates day 0 (the model keeps its adaptation from there). DEXA body fat replaces the estimate. Custom grams as % split the day's target; as grams they become what you eat. Breaks from the diet: refeed days set intake to maintenance on the last 1–2 days of each week of a fat-loss plan, and optional longer diet breaks add a week at maintenance every 6, 8 or 12 weeks, which slows it honestly (Campbell 2020; Peos 2021; Byrne 2018).</p>
         <p><strong>Anatomy views (v6).</strong> Under the figure, <em>Body</em> is the default; <em>Fat + muscle</em> peels the fat under the skin off one side to show the muscle; <em>Inside</em> opens a window into the abdomen showing fat around the organs (yellow lobules over the gut), the liver and the fat layer; <em>Muscle</em> hides the fat. Everything is driven by the same fat-pattern engine as the rest of the plan: visceral fat in kg, fat under the skin, and liver fat (%) for each body, now and at goal, so the visceral and liver fat visibly fall first (visceral about 1.2–1.3× faster than total fat early on; hips and thighs last; Merlotti 2017, Hallgreen &amp; Hall 2008). Liver fat is graded with MRI-PDFF bands (under 5% normal, 5–17.4% mild, 17.4–22.1% moderate, above 22.1% severe; Tang 2013); the liver turns patchy, mottled pale yellow-tan with fine fat droplets as it rises (steatosis), and fat around the organs is drawn as lobules with fine septa and vessels. When zoomed in (+, Close-up, pinch or Ctrl + scroll), dragging moves the view; <em>Move</em> switches drag between moving and rotating (Shift-drag does the other) and <em>Reset</em> recenters. Teal dots show glycogen (stored carbohydrate) in muscle and liver: fuller with more carbohydrate per kg of lean mass, lower in the liver during a deficit, and blunted by liver fat (insulin resistance; Shulman 1990). These are illustrations from your estimates, not a scan. Organs are generated in code (no scanned or Z-Anatomy meshes).</p>
-        <p><strong>Diabetes status (v7.6.56).</strong> Diabetes status is only what you select (no diabetes, prediabetes, type 2, type 1 or another type). An A1c you enter is never used to set or label that answer. It's shown on a bar of the American Diabetes Association reference ranges (below 5.7% normal, 5.7–6.4% prediabetes, 6.5% or higher diabetes) for reference only. If an A1c is 6.5% or higher, the fat-threshold estimate treats it the same way as a fasting glucose of 126 or more (education only, not a diagnosis), including when you haven't said whether you have diabetes, or said you don't — matching how fasting glucose is handled. The simulator doesn't forecast A1c.</p>
+        <p><strong>Diabetes status.</strong> Diabetes status is the answer you select (no diabetes, prediabetes, type 2, type 1 or another type). If you leave it as unsure, an A1c of 6.5% or higher or a fasting glucose of 126 or more is counted as diabetes for the fat pattern and the threshold estimate, and 5.7–6.4% or 100–125 as prediabetes (education only, not a diagnosis). If a typed A1c or fasting glucose disagrees with the answer you selected, a note appears and we use your answer everywhere. A1c is also shown on a bar of the American Diabetes Association reference ranges (below 5.7% normal, 5.7–6.4% prediabetes, 6.5% or higher diabetes). The simulator doesn't forecast A1c.</p>
         <p><strong>Lifting (v6).</strong> Quick choices: None, <em>Minimalist</em>, 2–3 or 4+ a week. Minimalist is the minimum effective dose: twice a week, one rest-pause set to failure each of a push, a pull and a leg movement (about 10–20 minutes). It keeps muscle in a deficit about as well as 2–3 full sessions and builds it at roughly 55–75% of their rate (a model estimate, not a trial result), with little calorie burn. A single hard set can raise strength in trained men Androulakis-Korakakis 2020. Reviews of minimal doses suggest about 4 or more weekly sets per muscle for growth Iversen 2021, Fyfe 2022. Keeping muscle takes much less volume than building it Bickel 2011, and more sets tend to bring more growth Schoenfeld 2017. Advanced adds <em>Custom</em> rows like cardio: type (heavy strength, hypertrophy, circuit / CrossFit-style, bodyweight, machines, Minimalist), effort, minutes a session and days a week. Burn = days × minutes × (Compendium MET − 1) × kg (2011 Compendium 02020–02054; e.g. vigorous resistance training 6.0, moderate 3.5–5.0, circuit 8.0). Afterburn (EPOC) adds only about 5–15% of a session's burn, so it is left out. Each row adds a weekly training stimulus (sessions × type × effort × session length); about 2+ solid sessions a week per muscle reach the full gain rate for your level, fewer give less, and none gives no gain and more lean loss in a deficit. A separate retention score weights intensity, since keeping muscle needs much less volume than building it. With custom rows, the Advanced style / sets / reps-in-reserve settings are not applied (no double counting).</p>
         <p><strong>Smoother figure (v6).</strong> Fat growth is diffused across the mesh before use, so regions blend into each other instead of meeting at creases, and the belly grows round rather than pointed; the chest is kept smooth and neutral. A light volume-preserving smoothing pass runs on the shown surface, stronger at higher body fat. Volumes are re-measured after smoothing so the figure still matches your fat and lean mass.</p>
         <p><strong>Exact goals and your daily calorie target (v6.4).</strong> On Maximal or Steady fat loss you can enter an exact goal weight or goal body fat % in the <b>Exact goal</b> box right under the goal cards (it scrolls into view and lights up when you pick a goal). The plan then runs to that target at the goal's pace: Maximal uses your full fat ceiling, Steady about 60% of it. The Food step shows one number, <b>Your daily calorie target</b>: your daily burn minus the deficit (or plus the surplus). Tap <b>How we got this</b> for the breakdown. Once you enter foods or turn on <b>Simulate what I actually eat</b>, a line shows how many calories you're eating and how far over or under your target that is; with simulate on, the projection follows what you eat.</p>
@@ -2742,8 +2754,37 @@ function a1cStatus(a1c) { return a1c == null || !(a1c >= 2 && a1c <= 25) ? null 
 const DM_BAND = (v) => (["t1", "t2", "other"].includes(v) ? "diabetes" : v === "prediabetes" ? "prediabetes" : v === "none" ? "normal" : null);
 /* v7.6.56 (legal review): the A1c never sets or labels diabetes status. Status is only what the person selects. */
 function diabetesStatus(h) {
-  h = h || {}; const a1c = (h.a1c === null || h.a1c === undefined || h.a1c === "" || !Number.isFinite(+h.a1c)) ? null : +h.a1c;
-  return { value: h.diabetes || "unknown", implied: null, auto: false, mismatch: false, note: "", a1c };
+  /* One blood-sugar source. An explicit answer wins everywhere (fat pattern and threshold).
+     If they left the answer unsure, A1c or fasting glucose fills it in (A1c ≥6.5% or FG ≥126 → type 2;
+     A1c 5.7–6.4% or FG 100–125 → prediabetes). A note appears only when a typed number disagrees with the answer. */
+  h = h || {};
+  const num = (v) => (v === null || v === undefined || v === "" || !isFinite(+v)) ? null : +v;
+  const a1c0 = num(h.a1c), a1c = (a1c0 != null && a1c0 >= 3 && a1c0 <= 20) ? a1c0 : null;
+  const fg0 = num(h.labs && h.labs.fg), fg = (fg0 != null && fg0 >= 40 && fg0 <= 600) ? fg0 : null;
+  const a1cBand = a1c == null ? null : a1c >= 6.5 ? "diabetes" : a1c >= 5.7 ? "prediabetes" : "normal";
+  const fgBand = fg == null ? null : fg >= 126 ? "diabetes" : fg >= 100 ? "prediabetes" : "normal";
+  const labBand = (a1cBand === "diabetes" || fgBand === "diabetes") ? "diabetes"
+    : (a1cBand === "prediabetes" || fgBand === "prediabetes") ? "prediabetes"
+    : (a1cBand === "normal" || fgBand === "normal") ? "normal" : null;
+  const selected = h.diabetes || "unknown";
+  const ansBand = ["t1", "t2", "other"].includes(selected) ? "diabetes" : selected === "prediabetes" ? "prediabetes" : selected === "none" ? "normal" : null;
+  const implied = labBand === "diabetes" ? "t2" : labBand === "prediabetes" ? "prediabetes" : labBand === "normal" ? "none" : null;
+  const a1cTxt = a1c != null ? (Math.round(a1c * 10) / 10).toFixed(1) : "";
+  const phrase = (band, kind) => band === "diabetes" ? "in the range usually counted as diabetes"
+    : band === "prediabetes" ? "in the range usually counted as prediabetes"
+    : kind === "a1c" ? "below the prediabetes range" : "in the usual range (under 100)";
+  let value = selected, auto = false, mismatch = false, note = "";
+  if (selected === "unknown") {
+    if (labBand === "diabetes") { value = "t2"; auto = true; }
+    else if (labBand === "prediabetes") { value = "prediabetes"; auto = true; }
+  } else if (ansBand && labBand && ansBand !== labBand) {
+    mismatch = true;
+    const parts = [];
+    if (a1cBand && a1cBand !== ansBand) parts.push(`Your A1c of ${a1cTxt}% is ${phrase(a1cBand, "a1c")}`);
+    if (fgBand && fgBand !== ansBand) parts.push(`${parts.length ? "your" : "Your"} fasting glucose of ${Math.round(fg)} is ${phrase(fgBand, "fg")}`);
+    if (parts.length) note = `${parts.join(" and ")}. Keep your answer or change it; we use your answer everywhere.`;
+  }
+  return { value, implied, auto, mismatch, note, a1c };
 }
 /* v7.6.56: static ADA reference ranges for a logged A1c (education, not a label). Bar spans 4–8%. */
 function a1cFmt(a1c) { return Math.abs(a1c * 10 - Math.round(a1c * 10)) < 1e-9 ? a1c.toFixed(1) : String(+a1c.toFixed(2)); }
@@ -2764,9 +2805,9 @@ function healthSummary(p) {
   // v7.6.49: plain-language wording. goalDetail = goal sentence (results page); infoDetail = what the answer means (intake step, not a goal).
   let goalDetail = "", infoDetail = "";
   if (diabetes === "t1") { goalDetail = "Plan food and exercise with a diabetes care team. Losing weight does not make type 1 diabetes go away."; infoDetail = "Type 1 diabetes is cared for with a diabetes care team. Losing weight does not make type 1 diabetes go away."; }
-  else if (diabetes === "t2") { goalDetail = "Work toward better blood sugar. A healthcare provider can say whether type 2 diabetes remission is a sensible goal."; infoDetail = "You selected type 2 diabetes. A healthcare provider can help decide what is right for you."; }
+  else if (diabetes === "t2") { goalDetail = "Work toward better blood sugar. A healthcare provider can say whether type 2 diabetes remission is a sensible goal."; infoDetail = dst.auto ? "Your A1c or fasting glucose is in the range usually counted as diabetes. A healthcare provider can help decide what is right for you." : "You selected type 2 diabetes. A healthcare provider can help decide what is right for you."; }
   else if (diabetes === "other") { goalDetail = "A healthcare provider can suggest an eating and activity plan that fits your type of diabetes."; infoDetail = "You selected another type of diabetes. A healthcare provider can say what fits your type."; }
-  else if (diabetes === "prediabetes") { goalDetail = "Help bring blood sugar back toward the usual range and lower the chance of type 2 diabetes."; infoDetail = "You selected prediabetes. Prediabetes means blood sugar is higher than usual, but not in the diabetes range."; }
+  else if (diabetes === "prediabetes") { goalDetail = "Help bring blood sugar back toward the usual range and lower the chance of type 2 diabetes."; infoDetail = dst.auto ? "Your A1c or fasting glucose is in the range usually counted as prediabetes." : "You selected prediabetes. Prediabetes means blood sugar is higher than usual, but not in the diabetes range."; }
   else if (liver === "yes") { goalDetail = "Ask your clinician how eating, activity and weight fit your fatty liver care."; infoDetail = "You told us you have fatty liver. Your clinician can tell you what this means for you."; }
   const notes = [];
   if (known && a1cOk) notes.push("An A1c result can reflect treatment or other changes. It does not establish remission or remove a diagnosis.");
@@ -2930,7 +2971,7 @@ function calibrate(p, move, fatKg, leanKg, eq, known) {
   const out = {}; if (!known) return null;
   const b0 = bmr(eq, p.sex, p.age, p.heightCm, fatKg + leanKg, leanKg);
   if (known.rmr >= 600 && known.rmr <= 5000) out.bmrK = known.rmr / b0;
-  if (known.tdee >= 800 && known.tdee <= 8000) { const a = activity({ ...p, cal: out.bmrK ? { bmrK: out.bmrK } : null }, move, fatKg, leanKg, eq); out.tdeeK = known.tdee / a.tdee; }
+  else if (known.tdee >= 800 && known.tdee <= 8000) { const a = activity(p, move, fatKg, leanKg, eq); out.tdeeK = known.tdee / a.tdee; }
   return out.bmrK || out.tdeeK ? out : null;
 }
 /** v5 Advanced: manual macros. {unit:'pct', p, c, f} splits kcal; {unit:'g', p, c, f} is taken as given. */
@@ -4808,17 +4849,23 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
     const a1c = inp.a1c != null && inp.a1c !== "" && isFinite(+inp.a1c) ? +inp.a1c : null;
     let met = 0, metTxt = "", metWhy = "";
     // v6: a status set from the A1c (not a diagnosis the user gave) is explained by the A1c lines below, same strength
-    const dx = inp.diabetes;   /* v7.6.56: self-selected status only */
-    if (dx === "t2") { met = 0.8; metTxt = "Type 2 diabetes is closely tied to fat around the organs and in the liver"; metWhy = `Because you selected type 2 diabetes, ${ORG} and liver.`; }
-    else if (dx === "prediabetes") { met = 0.4; metTxt = "Prediabetes is linked to fat around the organs and in the liver"; metWhy = `Because you selected prediabetes, ${ORG}.`; }
-    if (false) { if (a1c >= 6.5 && met < 0.8) {   /* v7.6.56: the A1c no longer labels or sets status */ met = 0.8; metTxt = "An HbA1c in the diabetes range is closely tied to organ and liver fat"; metWhy = `Because your A1c is in the diabetes range, ${ORG}.`; }
-      else if (a1c >= 5.7 && a1c < 6.5 && met < 0.4) { met = 0.4; metTxt = "An HbA1c in the prediabetes range is linked to organ and liver fat"; metWhy = `Because your A1c is in the prediabetes range, ${ORG}.`; } }
+    const dx = inp.diabetes, autoDx = !!(inp.diabetesFromA1c || inp.diabetesAuto);
+    const fgN = inp.labs && inp.labs.fg != null && isFinite(+inp.labs.fg) ? +inp.labs.fg : null;
+    if (dx === "t2") {
+      if (autoDx && a1c != null && a1c >= 6.5) { met = 0.8; metTxt = "An A1c in the diabetes range is closely tied to organ and liver fat"; metWhy = `Because your A1c is in the diabetes range, ${ORG}.`; }
+      else if (autoDx && fgN != null && fgN >= 126) { met = 0.8; metTxt = "A fasting glucose in the diabetes range is closely tied to organ and liver fat"; metWhy = `Because your fasting glucose is in the diabetes range, ${ORG}.`; }
+      else { met = 0.8; metTxt = "Type 2 diabetes is closely tied to fat around the organs and in the liver"; metWhy = `Because you selected type 2 diabetes, ${ORG} and liver.`; }
+    } else if (dx === "prediabetes") {
+      if (autoDx && a1c != null && a1c >= 5.7 && a1c < 6.5) { met = 0.4; metTxt = "An A1c in the prediabetes range is linked to organ and liver fat"; metWhy = `Because your A1c is in the prediabetes range, ${ORG}.`; }
+      else if (autoDx && fgN != null && fgN >= 100 && fgN < 126) { met = 0.4; metTxt = "A fasting glucose in the prediabetes range is linked to organ and liver fat"; metWhy = `Because your fasting glucose is in the prediabetes range, ${ORG}.`; }
+      else { met = 0.4; metTxt = "Prediabetes is linked to fat around the organs and in the liver"; metWhy = `Because you selected prediabetes, ${ORG}.`; }
+    }
     raw += add(met, metTxt, metWhy);
     const liver = inp.fattyLiver === "yes";
     if (liver) raw += add(0.4, "Fatty liver usually travels with fat around the organs", `Because you have a fatty liver, ${ORG}.`);
-    // normal glucose (no diabetes and a normal A1c, or a normal A1c with no diagnosis given) at a high body fat / BMI -> subcutaneous lean
-    const normGlu = inp.diabetes !== "t2" && inp.diabetes !== "t1" && inp.diabetes !== "prediabetes" && inp.diabetes === "none"   /* v7.6.56: self-selected status only, never the A1c */
-      && !(a1c != null && a1c >= 5.7);   /* daily-1201: the A1c still never sets a status, but a typed A1c of 5.7%+ must not be described as "normal blood sugar" */
+    // "Normal blood sugar" only when the resolved status is no diabetes and the labs don't disagree
+    const labHigh = (a1c != null && a1c >= 5.7) || (fgN != null && fgN >= 100);
+    const normGlu = dx === "none" && !labHigh;
     const bf = +inp.bf || 0, hiBf = bf >= (sex === "f" ? 38 : 28), vhiBf = bf >= (sex === "f" ? 43 : 35);
     let subq = 0;
     if (normGlu && (bmi >= 35 || vhiBf)) subq = -0.5; else if (normGlu && (bmi >= 30 || hiBf)) subq = -0.35;
@@ -4959,16 +5006,16 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
     const a1c = num(inp.a1c), w = +inp.weightKg, cut = waistCut(inp.sex, inp.ancestry), waist = num(inp.waistCm);
     const L = labsDerived(inp.labs, inp.sex), fg = L.fg;
     const a1cDm = a1c != null && a1c >= 6.5;
-    /* A1c 5.7–6.4% counts as prediabetes the same way fasting glucose 100–125 does, unless status is t2/t1. A1c ≥6.5 with unknown status still counts as diabetes. */
-    const a1cPre = a1c != null && a1c >= 5.7 && a1c < 6.5 && inp.diabetes !== "t2" && inp.diabetes !== "t1";
-    const dm = inp.diabetes === "t2" || (fg != null && fg >= 126) || a1cDm, pre = !dm && (inp.diabetes === "prediabetes" || (fg != null && fg >= 100) || a1cPre), liver = inp.fattyLiver === "yes";
-    const t1 = inp.diabetes === "t1";
+    /* Status comes from diabetesStatus(): an explicit answer wins; unknown + A1c ≥6.5% or FG ≥126 counts as diabetes; 5.7–6.4% or 100–125 as prediabetes. */
+    const a1cPre = a1c != null && a1c >= 5.7 && a1c < 6.5;
+    const dm = inp.diabetes === "t2", pre = !dm && inp.diabetes === "prediabetes", liver = inp.fattyLiver === "yes";
+    const t1 = inp.diabetes === "t1", auto = !!inp.diabetesAuto;
     const markers = [], need = [], why = [];
     if (dm && !t1) { need.push([0.10, 0.15]); markers.push("a1c-dm");   /* DiRECT 10–15% of body weight; no unsourced extra */
-      const whyDm = inp.diabetes === "t2" ? "Type 2 diabetes (as you selected)" : (fg != null && fg >= 126) ? "Fasting glucose of 126 or more" : "Your A1c is in the range usually counted as diabetes, so the estimate treats it that way";
+      const whyDm = auto && a1cDm ? "Your A1c is in the range usually counted as diabetes, so the estimate treats it that way" : auto && fg != null && fg >= 126 ? "Fasting glucose of 126 or more" : "Type 2 diabetes (as you selected)";
       why.push(`${whyDm}: in DiRECT, remission was seen in 57% of people who lost 10–15 kg and 86% of those who lost 15 kg or more (about 10–15% of body weight or more).`); }
     else if (pre) { need.push([0.05, 0.08]); markers.push("a1c-pre");
-      const whyPre = inp.diabetes === "prediabetes" ? "Prediabetes (as you selected)" : (fg != null && fg >= 100 && fg < 126) ? "Fasting glucose of 100–125" : "Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way";
+      const whyPre = auto && a1cPre ? "Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way" : auto && fg != null && fg >= 100 && fg < 126 ? "Fasting glucose of 100–125" : "Prediabetes (as you selected)";
       why.push(`${whyPre}: in the DPP, losing about 5–7% cut the chance of diabetes by more than half (DPP).`); }
     if (liver) { need.push([0.07, 0.10]); markers.push("liver"); why.push("Fatty liver: in a 1-year study, losing 7–10% resolved liver inflammation in about two-thirds (Vilar-Gomez 2015)."); }
     if (!liver && inp.fattyLiver !== "no" && L.altHigh) { need.push([0.05, 0.10]); markers.push("alt"); why.push(`ALT ${L.alt} U/L is above the healthy range (ACG 2017). Fatty liver is the most common cause, but not the only one; ask your clinician.`); }
@@ -5011,10 +5058,11 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
   /** v7.1 heart and artery risk factors present (general, never a plaque estimate) */
   function cvFactors(inp) {
     const L = labsDerived(inp.labs, inp.sex), a1c = num(inp.a1c), f = [];
-    if (inp.diabetes === "t2") f.push("Type 2 diabetes (as you selected)"); else if (L.fgCat === "dm") f.push("Fasting glucose of 126 or more");
-    else if (a1c != null && a1c >= 6.5) f.push("Your A1c is in the range usually counted as diabetes, so the estimate treats it that way");
-    else if (inp.diabetes === "prediabetes") f.push("Prediabetes (as you selected)"); else if (L.fgCat === "pre") f.push("Fasting glucose of 100–125");
-    else if (a1c != null && a1c >= 5.7 && a1c < 6.5 && inp.diabetes !== "t1") f.push("Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way");
+    const auto = !!inp.diabetesAuto;
+    if (inp.diabetes === "t2" && !auto) f.push("Type 2 diabetes (as you selected)");
+    else if (inp.diabetes === "t2" && auto) f.push(a1c != null && a1c >= 6.5 ? "Your A1c is in the range usually counted as diabetes, so the estimate treats it that way" : "Fasting glucose of 126 or more");
+    else if (inp.diabetes === "prediabetes" && !auto) f.push("Prediabetes (as you selected)");
+    else if (inp.diabetes === "prediabetes" && auto) f.push(a1c != null && a1c >= 5.7 && a1c < 6.5 ? "Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way" : "Fasting glucose of 100–125");
     if (inp.fattyLiver === "yes") f.push("Fatty liver");
     if (L.ldlVeryHigh) f.push("LDL cholesterol 190 or higher"); else if (L.ldlHigh) f.push("LDL cholesterol 130 or higher");
     if (L.tgHigh) f.push("Triglycerides 150 or higher"); if (L.hdlLow) f.push("Low HDL cholesterol");
@@ -5050,10 +5098,11 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
   /** v7.1 heart and artery risk factors present (general, never a plaque estimate) */
   function cvFactors(inp) {
     const L = labsDerived(inp.labs, inp.sex), a1c = num(inp.a1c), f = [];
-    if (inp.diabetes === "t2") f.push("Type 2 diabetes (as you selected)"); else if (L.fgCat === "dm") f.push("Fasting glucose of 126 or more");
-    else if (a1c != null && a1c >= 6.5) f.push("Your A1c is in the range usually counted as diabetes, so the estimate treats it that way");
-    else if (inp.diabetes === "prediabetes") f.push("Prediabetes (as you selected)"); else if (L.fgCat === "pre") f.push("Fasting glucose of 100–125");
-    else if (a1c != null && a1c >= 5.7 && a1c < 6.5 && inp.diabetes !== "t1") f.push("Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way");
+    const auto = !!inp.diabetesAuto;
+    if (inp.diabetes === "t2" && !auto) f.push("Type 2 diabetes (as you selected)");
+    else if (inp.diabetes === "t2" && auto) f.push(a1c != null && a1c >= 6.5 ? "Your A1c is in the range usually counted as diabetes, so the estimate treats it that way" : "Fasting glucose of 126 or more");
+    else if (inp.diabetes === "prediabetes" && !auto) f.push("Prediabetes (as you selected)");
+    else if (inp.diabetes === "prediabetes" && auto) f.push(a1c != null && a1c >= 5.7 && a1c < 6.5 ? "Your A1c is in the range usually counted as prediabetes, so the estimate treats it that way" : "Fasting glucose of 100–125");
     if (inp.fattyLiver === "yes") f.push("Fatty liver");
     if (L.ldlVeryHigh) f.push("LDL cholesterol 190 or higher"); else if (L.ldlHigh) f.push("LDL cholesterol 130 or higher");
     if (L.tgHigh) f.push("Triglycerides 150 or higher"); if (L.hdlLow) f.push("Low HDL cholesterol");
@@ -5190,10 +5239,10 @@ return { KEY, MEALS, MEAL_IDS, dateKey, addDays, isDate, mealFor, empty, normali
   function build(c) {
     const out = [], L = c.labs || {}, fW = c.fW || ((k) => `${k.toFixed(1)} kg`);
     const a1cN = c.a1c == null || c.a1c === "" || !isFinite(+c.a1c) ? null : +c.a1c, fgN = L.fg;
-    const a1cDm = a1cN != null && a1cN >= 6.5, a1cPre = a1cN != null && a1cN >= 5.7 && a1cN < 6.5 && c.dm !== "t2" && c.dm !== "t1";
-    const dm = c.dm === "t2" || (fgN != null && fgN >= 126) || a1cDm, pre = !dm && (c.dm === "prediabetes" || (fgN != null && fgN >= 100) || a1cPre);
-    const dmLead = c.dm === "t2" ? "You selected type 2 diabetes." : (fgN != null && fgN >= 126) ? "Your fasting glucose is in the range usually counted as diabetes, so this section treats it that way." : "Your A1c is in the range usually counted as diabetes, so this section treats it that way.";
-    const preLead = c.dm === "prediabetes" ? "You selected prediabetes." : (fgN != null && fgN >= 100 && fgN < 126) ? "Your fasting glucose is in the range usually counted as prediabetes, so this section treats it that way." : "Your A1c is in the range usually counted as prediabetes, so this section treats it that way.";
+    const a1cDm = a1cN != null && a1cN >= 6.5, a1cPre = a1cN != null && a1cN >= 5.7 && a1cN < 6.5;
+    const dm = c.dm === "t2", pre = !dm && c.dm === "prediabetes", auto = !!c.dmAuto;
+    const dmLead = auto && a1cDm ? "Your A1c is in the range usually counted as diabetes, so this section treats it that way." : auto && fgN != null && fgN >= 126 ? "Your fasting glucose is in the range usually counted as diabetes, so this section treats it that way." : "You selected type 2 diabetes.";
+    const preLead = auto && a1cPre ? "Your A1c is in the range usually counted as prediabetes, so this section treats it that way." : auto && fgN != null && fgN >= 100 && fgN < 126 ? "Your fasting glucose is in the range usually counted as prediabetes, so this section treats it that way." : "You selected prediabetes.";
     const vis = c.pheno && c.pheno.label === "visceral", sub = c.pheno && c.pheno.label === "subcutaneous";
     const me = c.me || null, like = "People with values like these often";
     // 0. v7.6.3: the story in your numbers (education wording; every line is built from the user's inputs)
@@ -5723,7 +5772,7 @@ const GOAL_OPTS = [
 ];
 /* v7: personal fat threshold (pft.js) */
 const PF = window.PFT;
-function pftInput() { const p = S.profile, h = p.health; return { sex: p.sex, weightKg: p.weightKg, heightCm: p.heightCm, waistCm: p.waistCm, a1c: h.a1c, diabetes: E.diabetesStatus(h).value, fattyLiver: h.fattyLiver, ancestry: p.fat.ancestry, labs: h.labs || {}, meds: h.meds && h.meds !== "unknown" ? h.meds : (h.glucoseMeds ? "yes" : "unknown") }; }
+function pftInput() { const p = S.profile, h = p.health, st = E.diabetesStatus(h); return { sex: p.sex, weightKg: p.weightKg, heightCm: p.heightCm, waistCm: p.waistCm, a1c: h.a1c, diabetes: st.value, diabetesAuto: st.auto, fattyLiver: h.fattyLiver, ancestry: p.fat.ancestry, labs: h.labs || {}, meds: h.meds && h.meds !== "unknown" ? h.meds : (h.glucoseMeds ? "yes" : "unknown") }; }
 const pftEst = () => PF.estimate(pftInput());
 const defaults = () => ({
   v: 1, glucoseOptIn: false, mode: "plan", step: 0, maxStep: 1, maxPos: null, units: "imperial", ui: { mode: "simple" },
@@ -5737,7 +5786,7 @@ const defaults = () => ({
   move: { steps: 7500, preset: "none", noLift: false, noCardio: false, presetBefore: null, cardioMin: 0, cardio: [{ type: "cycling", effort: "moderate", by: "effort" }], experience: "beginner", plannerOn: false, planner: DAYS.map(() => ({ lift: 0, cardio: 0 })), adv: { style: "mixed", sets: 10, rir: "2-3" },
     lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {} },
   food: { proteinRef: "goal", actualOn: false, actualKcal: null, actualProtein: "moderate", actualProteinG: null, actualCarbsG: null, actualFatG: null, actualProteinEst: true, style: "balanced", dietBreakEvery: 0, bmrEq: "mifflin", psmf: false, mealDay: "everyday", favBase: "everyday", mealDiet: "balanced", mealPattern: "all", mealSrc: "rec", mealUsed: null, mealMacros: null, log: [], logUsed: false, logDone: false, psmfNoteOff: null, avgUsed: null,
-    rmr: null, tdeeKnown: null, refeedDays: 0, yourMacros: { on: false, unit: "pct", p: 30, c: 40, f: 30 } },
+    rmr: null, tdeeKnown: null, burnKind: null, refeedDays: 0, yourMacros: { on: false, unit: "pct", p: 30, c: 40, f: 30 } },
   // foodlog-dash-1123: listed here so they survive a reload. merge() only keeps keys that exist in defaults, so weekly weigh-ins, the lab log,
   // an applied re-fit and the cancer-mode notes were saved but dropped the next time the page opened.
   weighIns: [], labLog: [], a1cLog: [], refit: null, caPlanned: null, caQuestions: [],   // proposals-1125: a1cLog = the one dated A1c log ({ id, date, added, v, week? }); see a1cSync()
@@ -5767,6 +5816,9 @@ function migrateNone(saved) { try { syncLiftRir(); } catch (e) { /* */ }   // pr
   if (S.profile.fat.menopause === "peri") S.profile.fat.menopause = "perimenopause";   // proposals-1125: "Going through it" merged into Perimenopause
   { const h = saved && saved.profile && saved.profile.health; if (h && (!h.meds || h.meds === "unknown") && h.glucoseMeds) S.profile.health.meds = "yes"; }  // v7.6.18: the old yes/no glucose-medication flag becomes the required medication answer
   const m = saved && saved.move; if (m && m.preset === "none" && !m.noLift && (saved.maxStep || 0) >= 3 && !m.plannerOn) { S.move.noLift = true; } 
+  { const f = S.food, hasR = f.rmr >= 600 && f.rmr <= 5000, hasT = f.tdeeKnown >= 800 && f.tdeeKnown <= 8000;
+    if (f.burnKind !== "rmr" && f.burnKind !== "tdee") f.burnKind = hasR && hasT ? "tdee" : hasT ? "tdee" : hasR ? "rmr" : null;
+    if (f.bmrEq === "katch") { const p = S.profile; const measured = p.bfMode === "known" || (p.bfMode === "scale" && (p.scaleFatKg > 0 || (p.subqFatKg > 0 && p.viscFatKg > 0))); if (!measured) f.bmrEq = "mifflin"; } }
   migrateMacroStyle(saved); }
 try { const saved = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "null"); if (saved && saved.v === 1) { S = merge(defaults(), saved); migrateNone(saved); HAD_SAVED = !!((saved.maxStep || 0) > 1 || (saved.goal && saved.goal.touched) || (saved.profile && saved.profile.weightKg && saved.step > 0)); } } catch (e) { /* storage unavailable */ }
 try { a1cMigrate(); } catch (e) { /* keep going without the old A1c entries */ }
@@ -5828,7 +5880,11 @@ function baseActivity() { const b = bfInfo(), fat = S.profile.weightKg * b.bf / 
 /** v7.6.8x Pro preview: in Advanced, a lifting log (assets/liftlog.js) replaces the manual Custom lifting rows when it is on and has entries */
 function modeMove(m) { const o = modeMove0(m); return isAdv() && window.LiftLog ? window.LiftLog.apply(o) : o; }
 function modeMove0(m) { return isAdv() ? (m && m.adv && m.preset === "custom" && rirFromLifts(m.lifts) ? { ...m, adv: { ...m.adv, rir: rirFromLifts(m.lifts) } } : m) : { ...m, adv: null, cardio: (m.cardio || []).map((e) => ({ ...e, by: "effort" })), lifts: Array.isArray(m.lifts) ? m.lifts.map((e) => { const o = { ...e }; delete o.ex; delete o.groupW; delete o.groups; return o; }) : m.lifts }; }
-function calFor(mv, fat, lean) { const base = isAdv() && (S.food.rmr > 0 || S.food.tdeeKnown > 0) ? E.calibrate(S.profile, mv, fat, lean, S.food.bmrEq, { rmr: S.food.rmr, tdee: S.food.tdeeKnown }) : null;
+function measuredKnown() { const f = S.food, k = f.burnKind;
+  if (k === "rmr" && f.rmr >= 600 && f.rmr <= 5000) return { rmr: f.rmr };
+  if (k === "tdee" && f.tdeeKnown >= 800 && f.tdeeKnown <= 8000) return { tdee: f.tdeeKnown };
+  return null; }
+function calFor(mv, fat, lean) { const known = isAdv() ? measuredKnown() : null; const base = known ? E.calibrate(S.profile, mv, fat, lean, S.food.bmrEq, known) : null;
   const rf = S.refit && S.refit.applied && !refitOff ? S.refit.k : 1; if (rf === 1) return base;
   return Object.assign({}, base || {}, { tdeeK: ((base && base.tdeeK) || 1) * rf }); }
 let refitOff = false;
@@ -6086,7 +6142,26 @@ function revealExact() {
   setTimeout(() => x.classList.remove("flash"), 1900);
 }
 
-function compute() { { const h = S.profile.health, g = S.goal; if (S.profile.sex !== "f") { if (h.bf !== "none") h.bf = "none"; h.bfPump = false; h.bfMulti = false; h.pregnant = false; } if (E.holdsGoal(h) && g.type !== "maintain") g.type = "maintain"; else if (h.edHistory && g.type === "maxloss") g.type = "steady"; if (S.food.psmf && ["gain", "bulk", "maintain", "recomp"].includes(g.type)) { S.food.psmf = false; S.food.psmfNote = true; } else if (S.food.psmfNote && !["gain", "bulk", "maintain", "recomp"].includes(g.type)) S.food.psmfNote = false; }   // PSMF is a fat-loss tool only   // v7.6.3 sweep: a saved or linked state can't bypass the disabled goals
+let bmrEqNote = "";
+function hasMeasuredBurn() { const f = S.food, k = f.burnKind;
+  return (k === "rmr" && f.rmr >= 600 && f.rmr <= 5000) || (k === "tdee" && f.tdeeKnown >= 800 && f.tdeeKnown <= 8000); }
+function applyBurnGuards() {
+  const f = S.food, measuredBf = bfInfo().source === "measured";
+  if (f.bmrEq === "katch" && !measuredBf) { f.bmrEq = "mifflin"; bmrEqNote = "Katch-McArdle needs a measured body fat (typed or from a smart scale), so this is using the standard Mifflin formula instead."; }
+  else if (measuredBf) bmrEqNote = "";
+}
+function renderBurnInputs() {
+  const f = S.food, kind = f.burnKind === "tdee" ? "tdee" : "rmr";
+  $$('input[name="food.burnKind"]').forEach((r) => { r.checked = r.value === (f.burnKind || "rmr"); });
+  const rmrF = $("#burn-rmr-field"), tdeeF = $("#burn-tdee-field");
+  if (rmrF) rmrF.hidden = kind === "tdee";
+  if (tdeeF) tdeeF.hidden = kind !== "tdee";
+  const eq = $("#bmr-eq-wrap"); if (eq) eq.hidden = hasMeasuredBurn();
+  const katch = $("#bmr-katch-opt"); const measuredBf = bfInfo().source === "measured";
+  if (katch) { katch.hidden = !measuredBf; katch.disabled = !measuredBf; }
+  const note = $("#bmr-eq-note"); if (note) { note.textContent = bmrEqNote; note.hidden = !bmrEqNote; }
+}
+function compute() { applyBurnGuards(); { const h = S.profile.health, g = S.goal; if (S.profile.sex !== "f") { if (h.bf !== "none") h.bf = "none"; h.bfPump = false; h.bfMulti = false; h.pregnant = false; } if (E.holdsGoal(h) && g.type !== "maintain") g.type = "maintain"; else if (h.edHistory && g.type === "maxloss") g.type = "steady"; if (S.food.psmf && ["gain", "bulk", "maintain", "recomp"].includes(g.type)) { S.food.psmf = false; S.food.psmfNote = true; } else if (S.food.psmfNote && !["gain", "bulk", "maintain", "recomp"].includes(g.type)) S.food.psmfNote = false; }   // PSMF is a fat-loss tool only   // v7.6.3 sweep: a saved or linked state can't bypass the disabled goals
   try { R = E.project(engineInput()); manualMacros(); } catch (e) { R = { blocked: ["Something in the inputs couldn't be calculated. Check the highlighted fields."] }; }
   R.assumed = { move: !moveSet(), food: !foodSet() }; }
 function syncDiabetes() { const h = S.profile.health, st = E.diabetesStatus(h);
@@ -6149,7 +6224,7 @@ function fatPattern() {
 const r3 = (v) => Math.round(v * 1000) / 1000;
 function regionsAt(fatKg) { const { st } = fatPattern(), g = FD.regions(st, FD.at(st, fatKg), fatKg); for (const k in g) g[k] = r3(g[k]); return g; }
 function depotsAt(fatKg) { return FD.at(fatPattern().st, fatKg); }
-const PH_TXT = { visceral: "Mostly around the organs", mixed: "A mix of both", subcutaneous: "Mostly under the skin" };
+const PH_TXT = { visceral: "Leans toward the organs (more than typical)", mixed: "A mix of both", subcutaneous: "Mostly under the skin" };
 function phenoMeter(ph) { const x = Math.round((ph.s + 1) * 50);
   return `<div class="pheno-meter" role="img" aria-label="Fat pattern: ${PH_TXT[ph.label]}"><div class="pm-track"><span class="pm-dot" style="left:${x}%"></span></div>
     <div class="pm-ends"><span>Under the skin<small>pinchable · hips, thighs, arms</small></span><span>Around the organs<small>firm belly · liver</small></span></div></div>`; }
@@ -6159,7 +6234,7 @@ function renderPheno() {
   const { ph, st } = fatPattern(), d = st.d0, sub = d.abd + d.gf + d.up + d.rest;
   const why = ph.reasons.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 4);
   out.innerHTML = `<div class="pheno"><p class="pheno-h"><span class="eyebrow">Your likely pattern</span><b>${PH_TXT[ph.label]}</b></p>${ph.why ? `<p class="pheno-why1" data-pheno-why>${esc(ph.why)}</p>` : ""}${phenoMeter(ph)}
-    <p class="read small">Model estimate (typical for your answers, not measured): about <strong>${fW(d.vat)}</strong> of fat around your organs (visceral) and <strong>${fW(sub)}</strong> under your skin${d.gf > 0.3 * st.F0 ? `, much of it on the hips and thighs` : ""}.</p>
+    <p class="read small">Model estimate (typical for your answers, not measured): about <strong>${fW(d.vat)}</strong> of fat around your organs (visceral) and <strong>${fW(sub)}</strong> under your skin${ph.label !== "visceral" && d.gf > 0.3 * st.F0 ? `, much of it on the hips and thighs` : ""}.</p>
     ${why.length ? `<ul class="pheno-why">${why.map((r) => `<li class="${r.v > 0 ? "up" : "dn"}">${esc(r.text)}</li>`).join("")}</ul>` : `<p class="hint">Answer any of the questions above (or add your waist) to personalise this. Without answers it uses averages for your sex and age.</p>`}
     ${ph.bmiScreen < 25 && ph.bmi >= ph.bmiScreen ? `<p class="hint">Diabetes screening is recommended from a BMI of ${ph.bmiScreen} for people of Asian ancestry (ADA). Your BMI is ${ph.bmi.toFixed(1)}.</p>` : ""}
     <p class="hint">A population-based estimate from your answers, not a scan. A DEXA or MRI scan can measure visceral fat.</p></div>`;
@@ -6507,7 +6582,7 @@ async function labUpload(f) {
 /* v7.1 The story in your numbers */
 function storyCtx() {
   const p = S.profile, h = p.health, e = pftEst(), L = pftLadder();
-  return { sex: p.sex, pheno: fatPattern().ph, est: e, labs: PF.labsDerived(h.labs, p.sex), a1c: +h.a1c || null, dm: E.diabetesStatus(h).value, fattyLiver: h.fattyLiver,
+  return { sex: p.sex, pheno: fatPattern().ph, est: e, labs: PF.labsDerived(h.labs, p.sex), a1c: +h.a1c || null, dm: E.diabetesStatus(h).value, dmAuto: E.diabetesStatus(h).auto, fattyLiver: h.fattyLiver,
     stages: L ? L.stages : [], cv: PF.cvFactors(pftInput()), lifting: E.weeklyTraining(S.move).liftSessions > 0, fW, me: storyMe(e, L) };
 }
 /* v7.6.3: the personal numbers the story weaves in (all pre-formatted, so story.js stays unit-agnostic) */
@@ -6732,7 +6807,8 @@ function mbarOutcome(d) {
   const { st, e } = d; if (!e) return goalLabel();
   const dF = e.fatKg - st.fatKg, dL = e.leanKg - st.leanKg, T = 0.45, fit = typeof calorieFit === "function" ? calorieFit() : null;
   let lab = dF < -T && dL > T ? "Recomposition" : dF < -T && dL < -T ? "Fat loss, some lean loss" : dF < -T ? "Fat loss" : dF > T && dL > T ? "Weight gain" : dL > T ? "Lean gain" : dF > T ? "Fat gain" : "About maintenance";
-  if (fit && fit.mismatch && fit.band && fit.band.id === "maint") lab = "About maintenance";
+  if (S.goal.type === "strength") lab = "Get stronger";
+  if (fit && fit.mismatch && fit.band && fit.band.id === "maint" && S.goal.type !== "strength") lab = "About maintenance";
   const parts = []; if (Math.abs(dF) >= T) parts.push(`fat ${fWd(dF)}`); if (dL >= T) parts.push(`muscle about ${fWd(dL)} (estimate)`); else if (dL <= -T) parts.push(`lean ${fWd(dL)}`);
   const goalTxt = goalLabel(), same = S.food.actualOn ? ` (goal: ${goalTxt})` : "";
   return `${lab}${parts.length ? ": " + parts.join(", ") : ""}${same}`;
@@ -6813,17 +6889,19 @@ function renderYou() {
   const a = E.analyze({ ...p, bf: b.bf });
   $("#an-src").textContent = b.source === "measured" ? ({ dexa: "Measured body fat · DEXA", scale: "Measured body fat · smart scale", calipers: "Measured body fat · calipers" }[b.by] || "Measured body fat") : b.source === "navy" ? "Tape estimate" : "BMI estimate";
   const sexWord = p.sex === "m" ? "men" : "women";
+  const hideFfmiWord = b.source === "bmi" || a.bmi >= 35;
   const lever = a.category === "above the healthy range" || a.category === "average" ? "Losing fat is your biggest lever. Protecting muscle while you do it matters just as much."
+    : hideFfmiWord ? "Losing fat is your biggest lever. Protecting muscle while you do it matters just as much."
     : a.ffmiCategory === "below average" || a.ffmiCategory === "average" ? "You're already fairly lean. Building muscle (gain or recomposition) will change your shape most."
     : "You're lean and muscular. Small, patient changes are the realistic next step.";
   $("#analysis").innerHTML = `<div class="stats">
     <div class="stat"><div class="k">Fat mass</div><div class="v">${fW(a.fatKg)}</div><div class="d">${fP(b.bf)} body fat${b.source !== "measured" ? " (est.)" : ""}</div></div>
     <div class="stat"><div class="k">Lean mass</div><div class="v">${fW(a.leanKg)}</div><div class="d">muscle, bone, organs, water</div></div>
-    <div class="stat"><div class="k">FFMI</div><div class="v">${a.nffmi.toFixed(1)}</div><div class="d">${a.ffmiCategory} for ${sexWord}</div></div>
+    <div class="stat"><div class="k">FFMI</div><div class="v">${a.nffmi.toFixed(1)}</div><div class="d">${hideFfmiWord ? "fat-free mass index" : `${a.ffmiCategory} for ${sexWord}`}</div></div>
     ${a.whtr != null ? `<div class="stat"><div class="k">Waist ÷ height</div><div class="v">${a.whtr.toFixed(2)}</div><div class="d">${a.whtrRead}</div></div>`
       : `<div class="stat"><div class="k">BMI</div><div class="v">${a.bmi.toFixed(1)}</div><div class="d">doesn't tell fat from muscle</div></div>`}
   </div>
-  <p class="read" id="an-read">At <strong>${fW(p.weightKg)}</strong> and ${b.source === "measured" ? "" : "about "}<strong>${fP(b.bf)} body fat</strong>, you carry about <strong>${fW(a.fatKg)} of fat</strong> and <strong>${fW(a.leanKg)} of lean mass</strong>. That body fat is <strong>${a.category}</strong> for ${sexWord}, and your muscle level (FFMI ${a.nffmi.toFixed(1)}) is <strong>${a.ffmiCategory}</strong>.${a.whtr != null ? ` A waist-to-height ratio of ${a.whtr.toFixed(2)} means <strong>${a.whtrRead}</strong>. Under 0.50 is the target.` : " Add your waist for a waist-to-height check, a better health marker than BMI."} ${lever}</p>`;
+  <p class="read" id="an-read">At <strong>${fW(p.weightKg)}</strong> and ${b.source === "measured" ? "" : "about "}<strong>${fP(b.bf)} body fat</strong>, you carry about <strong>${fW(a.fatKg)} of fat</strong> and <strong>${fW(a.leanKg)} of lean mass</strong>. That body fat is <strong>${a.category}</strong> for ${sexWord}${hideFfmiWord ? `, and your fat-free mass index is ${a.nffmi.toFixed(1)}` : `, and your muscle level (FFMI ${a.nffmi.toFixed(1)}) is <strong>${a.ffmiCategory}</strong>`}.${a.whtr != null ? ` A waist-to-height ratio of ${a.whtr.toFixed(2)} means <strong>${a.whtrRead}</strong>. Under 0.50 is the target.` : " Add your waist for a waist-to-height check, a better health marker than BMI."} ${lever}</p>`;
 }
 
 function renderLabs() {
@@ -7292,7 +7370,7 @@ function renderLifts() {
   const t = E.weeklyTraining(fromLog ? modeMove(m) : m), gp = E.liftGainFreq(t.liftX || 0), base = E.liftGainFreq(4);
   $("#lift-sum").innerHTML = t.liftSessions > 0 ? `${fromLog ? `From your lifting log: about ${(Math.round(t.liftSessions * 10) / 10).toFixed(1)} sessions` : `${t.liftSessions} session${t.liftSessions === 1 ? "" : "s"}`} and ${Math.round(t.liftMin)} minutes a week. Muscle-gain rate about <strong>${Math.round(gp / base * 100)}%</strong> of a full 4-session program; ${t.liftXr >= 4 ? "full" : t.liftXr >= 2 ? "strong" : t.liftXr >= 1 ? "partial" : "little"} protection of muscle in a deficit.` : "Add minutes and days to count your lifting.";
 }
-function renderMove() { syncLiftRir();   // proposals-1125
+function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
   const m = S.move;
   renderCardio(); renderLifts();
   { const bx = $('[data-f="stepsN"]'); if (bx && document.activeElement !== bx && !invalid.has("stepsN")) bx.value = fmtSteps(m.steps); }
@@ -7317,6 +7395,7 @@ function renderMove() { syncLiftRir();   // proposals-1125
     .map(([v, k]) => `<span class="wchip"><strong>${v}</strong>${k}</span>`).join("");
   $("#burn").innerHTML = `<div class="bd">${rows.map(([k, v, hl]) => `<div class="bd-row ${hl ? "hl" : ""}"><span>${k}</span><span class="t"><i style="width:${Math.max(0.5, 100 * v / a.tdee).toFixed(1)}%"></i></span><span class="n">${fK(v)}</span></div>`).join("")}</div>
   <div class="bd-total"><span class="muted">Estimated daily burn</span><b>${fK(a.tdee)} kcal</b></div>
+  ${hasMeasuredBurn() ? `<p class="hint mt1">${S.food.burnKind === "rmr" ? "Resting burn is the measured number you typed. The other parts are still estimated from your steps and training." : "The total is the measured daily burn you typed, so each part is scaled to match it."}</p>` : ""}
   <p class="hint mt1">Instead of guessing a single "activity multiplier", this one is built from what you actually do. Your total works out to <strong>${a.multiplier.toFixed(2)}× your BMR</strong>, which is "${E.multiplierLabel(a.multiplier)}" on the classic scale (1.2 sedentary to 1.9 extremely active). For you, going from 3,000 to 10,000 steps adds about <strong>${fK(tenK)} kcal</strong>. The popular "10,000 steps = 500 kcal" figure counts calories you'd burn sitting anyway.</p>`;
 }
 
@@ -7449,7 +7528,7 @@ function renderFood() {
   const taper2 = (taper + ceilTxt).trim();
   const diff = r0.tdee - r0.intake, usingRec = !fixedOn(), LI = E.lactInfo(S.profile.health, S.profile.age);
   const st0 = R.main.rows[0], w0 = st0.fatKg + st0.leanKg, line = (rows, kcal) => { const e = rows[rows.length - 1], wk = Math.max(1, Math.round(e.day / 7)), dw = e.fatKg + e.leanKg - w0, per = Math.abs(dw) / wk;
-    const pace = Math.abs(dw) < 0.3 ? `holds your weight` : `${dw < 0 ? "lose" : "gain"} about ${fW(per)} a week`;
+    const pace = (S.goal.type === "strength" && Math.abs(dw) < 1) ? `stays about the same` : Math.abs(dw) < 0.3 ? `holds your weight` : `${dw < 0 ? "lose" : "gain"} about ${fW(per)} a week`;
     return `${fK(kcal)} kcal a day · ${pace} · ${wk} week${wk === 1 ? "" : "s"}, ending near ${fW(e.fatKg + e.leanKg)}`; };
   let paceTxt = { maxloss: "Fastest pace, designed to limit muscle loss as much as possible (the biggest deficit your fat can fuel).", steady: "About 60% of the fastest pace: a smaller deficit, so more food and more weeks.", targetWeight: "Paced to reach your goal weight.", targetBf: "Paced to reach your goal body fat.", recomp: "Small deficit with lifting, to lose fat and keep or add muscle.", gain: "Small surplus. The scale moves slowly and body fat stays lower while muscle still rises.", bulk: "Bigger surplus and a higher muscle-gain rate than Lean muscle gain.", maintain: "Eat about what you burn.", strength: "Eat about what you burn. Your body stays about the same while your lifts go up." }[S.goal.type] || "";
   if (S.goal.type === "gain" && E.weeklyTraining(S.move).liftSessions === 0 && S.goal.gainMode !== "fast") paceTxt = "Muscle gain needs lifting, so this plan holds at maintenance until you add it.";
@@ -7457,7 +7536,7 @@ function renderFood() {
     else if (X) paceTxt += ` Runs until you reach ${xLab(X)}.`;
     else if ((S.goal.type === "targetWeight" || S.goal.type === "targetBf") && S.goal.deadline) paceTxt = `Paced to reach your goal by week ${S.goal.deadline}.`; }
   const recLine = (() => { const e = R.rec.rows[R.rec.rows.length - 1], wk = Math.max(1, Math.round(e.day / 7)), dw = e.fatKg + e.leanKg - w0;
-    const pace = Math.abs(dw) < 0.3 ? "keep your weight about steady" : `${dw < 0 ? "lose" : "gain"} about ${fW(Math.abs(dw) / wk)} a week`;
+    const pace = (S.goal.type === "strength" && Math.abs(dw) < 1) ? "stay about the same" : Math.abs(dw) < 0.3 ? "keep your weight about steady" : `${dw < 0 ? "lose" : "gain"} about ${fW(Math.abs(dw) / wk)} a week`;
     return `${diff > 5 ? `Your daily burn (${fK(r0.tdee)}) minus a ${fK(diff)} kcal deficit` : diff < -5 ? `Your daily burn (${fK(r0.tdee)}) plus a ${fK(-diff)} kcal surplus` : (LI.on ? `About your estimated needs (${fK(r0.tdee)} kcal, which includes +${fK(LI.k)} for breastfeeding)` : `About your daily burn (${fK(r0.tdee)})`)}. At this target you ${pace}, reaching ${fW(e.fatKg + e.leanKg)} in about ${wk} week${wk === 1 ? "" : "s"}.`; })();
   const how = `<details class="how-got"><summary>How we got this</summary><table class="how-tbl"><tbody>
       <tr><th scope="row">Daily burn<small>resting + daily living + steps + training${LI.on ? ` + ${fK(LI.k)} for breastfeeding (NAM 2023)` : ""}</small></th><td>${fK(r0.tdee)} kcal</td></tr>
@@ -9144,11 +9223,11 @@ const LAZY = {};
 window.__BP = { muscleRegions: (m, x) => (E.muscleRegions ? E.muscleRegions(m, x) : null), get S() { return S; }, get R() { return R; }, get V() { return V; }, $, esc, fK, fW, fP, fWk, E, effMove, pftInsideStage, rampColor, renderViews: () => renderViews(), fDate, pftCtSkin, pftInsideOpen: () => pftInsideOpen(), save: () => save(), a1cItems: () => a1cSorted().map((x) => ({ ...x })), a1cPut: (v, d) => { a1cPut(v, d); fillInputs(); update(); }, a1cDel: (id) => { a1cDel(id); fillInputs(); update(); }, a1cToday, renderSummary: () => renderSummary(), go: (n) => go(n) };
 function lazyLoad(src) { if (LAZY[src]) return LAZY[src]; LAZY[src] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return LAZY[src]; }
 (function () { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/v7655.css?v=7696"; document.head.appendChild(l); })();
-function renderSnapshot() { if (typeof window.renderSnapshotNow === "function") return window.renderSnapshotNow(); const b = $("#hs-card"); if (b && R && !R.blocked) lazyLoad("assets/health-snapshot.js?v=7765").then(() => window.renderSnapshotNow(), () => {}); }
-function a1cCardHtml() { if (typeof window.a1cCardHtmlNow === "function") return window.a1cCardHtmlNow(); lazyLoad("assets/a1c-log.js?v=7765").then(() => { if (V.open && V.view === "home") renderViews(); }, () => {}); return `<div class="v-card a1-card" id="a1-card"><h2>A1c log</h2><p class="hint">Loading…</p></div>`; }
+function renderSnapshot() { if (typeof window.renderSnapshotNow === "function") return window.renderSnapshotNow(); const b = $("#hs-card"); if (b && R && !R.blocked) lazyLoad("assets/health-snapshot.js?v=7766").then(() => window.renderSnapshotNow(), () => {}); }
+function a1cCardHtml() { if (typeof window.a1cCardHtmlNow === "function") return window.a1cCardHtmlNow(); lazyLoad("assets/a1c-log.js?v=7766").then(() => { if (V.open && V.view === "home") renderViews(); }, () => {}); return `<div class="v-card a1-card" id="a1-card"><h2>A1c log</h2><p class="hint">Loading…</p></div>`; }
 window.BodyPlanFig3D = window.BodyPlanFig3D || { state: { on: false, failed: false, where: null } };
 function f3dMount() { if (window.__NO_PFT_FIG) return; if (NOFIG && !(S.step === 5 && $("#fig-card") && $("#fig-card").open)) return; if (typeof window.f3dMountNow === "function") return window.f3dMountNow(); if (!R || R.blocked) return;
-  lazyLoad("assets/fig3d-pft.js?v=7765").then(() => window.f3dMountNow(), () => { window.BodyPlanFig3D.state.failed = true; const h = document.getElementById("sum-pft"); if (h && !h.innerHTML) { h.hidden = false; h.innerHTML = `<figure class="f3d-fbfig"><img src="assets/f3d-ct-fallback.webp" alt="Example cross-section through the middle of the model" width="720" height="560"><figcaption>Example cross-section. The 3D model can't load on this device.</figcaption></figure>`; } }); }
+  lazyLoad("assets/fig3d-pft.js?v=7766").then(() => window.f3dMountNow(), () => { window.BodyPlanFig3D.state.failed = true; const h = document.getElementById("sum-pft"); if (h && !h.innerHTML) { h.hidden = false; h.innerHTML = `<figure class="f3d-fbfig"><img src="assets/f3d-ct-fallback.webp" alt="Example cross-section through the middle of the model" width="720" height="560"><figcaption>Example cross-section. The 3D model can't load on this device.</figcaption></figure>`; } }); }
 function printRegional(s, e) { const k = changeKind(s, e), c = FD.change(depotsAt(s.fatKg), depotsAt(e.fatKg)), m = muscleSplit(S.profile.sex, e.leanKg - s.leanKg);
   const fat = `around the organs ${fWd(c.vat.kg)} (${fPct(c.vat.pct)}), under the skin ${fWd(c.sub.kg)} (${fPct(c.sub.pct)})`, mus = `upper body ${fWd(m.up)}, legs &amp; glutes ${fWd(m.lo)}`;
   return `<p class="small"><b>${{ loss: "Where fat comes off first", gain: "Where muscle builds, and where fat would add", recomp: "Where you lose fat and gain muscle", hold: "Where things shift" }[k]} (estimate):</b> ${k === "gain" ? `lean (mostly muscle): ${mus}; fat: ${fat}.` : k === "recomp" ? `fat: ${fat}; lean (mostly muscle): ${mus}.` : `fat ${fat}.`}</p>`; }
