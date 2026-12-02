@@ -776,7 +776,10 @@ details.sd>summary{cursor:pointer;font-size:.78rem;letter-spacing:.12em;text-tra
 .mbar-panel{min-height:0}.mbar:not(.open) #f3d-mbar{display:none!important}#f3d-mbar{overflow:auto;max-height:44vh;background:var(--bg,#14171c);padding:0 .9rem .6rem}.f3d-fbfig{margin:0;text-align:center}.f3d-fbfig img{width:100%;height:auto;border-radius:12px;display:block}.f3d-fbfig figcaption{font-size:.75rem;color:var(--muted);margin-top:.35rem}
 
 /* v6: diabetes status set from A1c / mismatch note */
-.dm-note{display:block;margin-top:.3rem}.dm-note.dm-auto{color:var(--accent,#2f7d6d)}.dm-note.dm-mismatch{color:#8a5a00;background:rgba(240,180,40,.12);border-radius:6px;padding:.3rem .45rem}
+.dm-note{display:block;margin-top:.3rem;font-size:.86rem;line-height:1.4}.dm-note.dm-auto{color:var(--accent,#2f7d6d)}.hint.dm-note.dm-mismatch{color:#ffe9a8;background:#3a2a0a;border:1px solid rgba(255,210,100,.45);border-radius:6px;padding:.45rem .55rem;font-weight:550}
+#burn-known-toggle{color:var(--muted);font-size:.82rem;font-weight:500;text-decoration:underline;text-underline-offset:2px;margin:.55rem 0 .15rem;padding:0;background:none;border:0;cursor:pointer;min-height:2rem}
+#burn-known-toggle:hover,#burn-known-toggle:focus-visible{color:var(--fg)}
+#burn-known-body{margin-top:.35rem}
 
 /* v6: lifting presets (5 incl. Minimalist / Custom) and custom lifting rows */
 @media(min-width:40rem){.opt-grid.lift-grid{grid-template-columns:repeat(2,1fr)}}
@@ -1652,7 +1655,7 @@ html.nofig:not(.pc-clean) #fig-card{margin-top:1rem}
 <body>
 <!-- v7.6.69: charcoal/slate app background (grain texture removed) + simulation-trend hero -->
 <!-- v7.6.68 perf: consent runs first so the terms screen shows while the rest of the page streams in -->
-<script src="assets/liftlog.js?v=7766"></script>
+<script src="assets/liftlog.js?v=7767"></script>
 <script>
 /* v7.2 Required consent (clickwrap). Wording is versioned (see VERSION).
    v7.6.2: one scrollable screen of grouped terms + a single "I've read and agree" checkbox + Accept; optional opt-ins for photos (with written biometric consent, Illinois BIPA)
@@ -2301,26 +2304,22 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
             <div class="section-head" style="margin-bottom:.25rem"><h2>Your daily burn, explained</h2><span class="eyebrow" id="mult-label"></span></div>
             <div class="week-chips" id="week-chips" aria-label="This week at a glance"></div>
             <div id="burn"></div>
-            <div class="adv-only adv-block" id="known-burn">
-              <p class="label">Measured numbers <span class="adv-tag">Advanced</span></p>
-              <p class="hint">If you have a number from a test, enter one of these — a resting burn (from a breathing or metabolic test) or a measured total daily burn, not both. The number you type is the one we use.</p>
-              <div class="seg sm" role="radiogroup" aria-label="Which measured number" id="burn-kind">
-                <label><input type="radio" name="food.burnKind" value="rmr"><span>Resting burn</span></label>
-                <label><input type="radio" name="food.burnKind" value="tdee"><span>Total daily burn</span></label>
-              </div>
-              <div class="row" id="burn-rmr-field">
-                <label class="field" data-field="rmr"><span class="label">Resting burn (RMR)</span>
-                  <span class="control"><input data-f="rmr" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
-              </div>
-              <div class="row" id="burn-tdee-field" hidden>
-                <label class="field" data-field="tdeeKnown"><span class="label">Total daily burn</span>
-                  <span class="control"><input data-f="tdeeKnown" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
-              </div>
-              <div id="bmr-eq-wrap">
-                <label class="field"><span class="label">How resting burn is estimated</span>
-                  <span class="control"><select data-sel="food.bmrEq"><option value="mifflin">Mifflin-St Jeor (standard)</option><option value="katch" id="bmr-katch-opt">Katch-McArdle (from lean mass)</option></select></span>
-                  <span class="hint" id="bmr-eq-note" hidden></span>
-                </label>
+            <div id="known-burn">
+              <p><button type="button" class="link-btn" id="burn-known-toggle" aria-expanded="false" aria-controls="burn-known-body">Have a test result? Enter it</button></p>
+              <div id="burn-known-body" hidden>
+                <p class="hint">If you have a number from a test, enter a resting burn (from a breathing or metabolic test) or a measured total daily burn — not both. The number you type is the one we use.</p>
+                <div class="seg sm" role="radiogroup" aria-label="Which measured number" id="burn-kind">
+                  <label><input type="radio" name="food.burnKind" value="rmr"><span>Resting burn</span></label>
+                  <label><input type="radio" name="food.burnKind" value="tdee"><span>Total daily burn</span></label>
+                </div>
+                <div class="row" id="burn-rmr-field">
+                  <label class="field" data-field="rmr"><span class="label">Resting burn (RMR)</span>
+                    <span class="control"><input data-f="rmr" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
+                </div>
+                <div class="row" id="burn-tdee-field" hidden>
+                  <label class="field" data-field="tdeeKnown"><span class="label">Total daily burn</span>
+                    <span class="control"><input data-f="tdeeKnown" inputmode="numeric" placeholder="optional"><span class="unit">kcal</span></span><span class="err"></span></label>
+                </div>
               </div>
             </div>
           </div>
@@ -2418,7 +2417,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
           </div>
           <div class="card adv-only" id="food-adv-card">
             <details class="adv" style="margin-top:0;border-top:0;padding-top:0">
-              <summary>Advanced: breaks from the diet, BMR equation</summary>
+              <summary>Advanced: breaks from the diet</summary>
               <div class="adv-body stack">
                 <div>
                   <span class="label">Breaks from the diet</span>
@@ -2432,10 +2431,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                       <option value="0">None</option><option value="6">1 week at maintenance every 6 weeks</option><option value="8">1 week at maintenance every 8 weeks</option><option value="12">1 week at maintenance every 12 weeks</option>
                     </select></span><span class="hint">Planned weeks at maintenance can help adherence on long diets (Byrne et al., 2018).</span></label>
                 </div>
-                <label class="field" id="food-bmr-wrap" hidden><span class="label">BMR equation</span>
-                  <span class="control"><select data-sel="food.bmrEq">
-                    <option value="mifflin">Mifflin-St Jeor (age, height, sex)</option><option value="katch">Katch-McArdle (uses your lean mass)</option>
-                  </select></span><span class="hint">Mifflin-St Jeor is the general standard. Katch-McArdle fits better when body fat % is measured accurately.</span></label>
+                
               </div>
             </details>
           </div>
@@ -2569,7 +2565,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
       <summary><h2>Methods &amp; references</h2></summary>
       <div class="body">
         <p><strong>Fat ceiling.</strong> The fat store can release at most about <strong>290 ± 25 kJ per kg of fat per day</strong>, which is <strong>31.4 kcal per lb of fat</strong> (Alpert 2005). A deficit bigger than that is covered by liver glycogen (roughly 100 g, about 400 kcal, approximate) and by increasing protein loss from muscle and organs (these overlap). Intake can go at most 400 kcal a day below the fat ceiling deficit, no further (a design limit, not a published figure). To be conservative, the lean share of weight lost is multiplied by 1.15, so the model shows somewhat more muscle loss than the formulas alone would; that is an assumption, not a measurement. Each week's recommended deficit is set from that week's end-of-week fat mass, so it stays under the ceiling every day. Fat mass stores about 4,250 kcal per lb (≈ 9,400 kcal/kg, Hall 2008). That's not the 3,500 kcal/lb of adipose tissue. Together these give a response time of about <strong>135 days</strong>. The ±25 kJ uncertainty is shown as a range.</p>
-        <p><strong>Daily burn.</strong> BMR from Mifflin-St Jeor (default) or Katch-McArdle, ×1.2 for sedentary daily living and digestion, then added activity on top. Steps above ~3,000 a day at about 0.5 kcal per kg per km (ACSM walking equation; stride ≈ 0.41 × height). Lifting at ~3 net METs and cardio at ~5 net METs (Ainsworth 2011 Compendium). Burn is recalculated every day as your weight and lean mass change.</p>
+        <p><strong>Daily burn.</strong> Resting burn is estimated for you: Mifflin-St Jeor from height, weight, age and sex, or Katch-McArdle (which also uses lean mass) when body fat is measured (typed, a smart scale, or a Navy tape measurement). A measured resting burn or total daily burn, if you enter one, is the number we use. Then ×1.2 for sedentary daily living and digestion, then added activity on top. Steps above ~3,000 a day at about 0.5 kcal per kg per km (ACSM walking equation; stride ≈ 0.41 × height). Lifting at ~3 net METs and cardio at ~5 net METs (Ainsworth 2011 Compendium). Burn is recalculated every day as your weight and lean mass change.</p>
         <p><strong>Metabolic adaptation.</strong> When you eat less, expenditure falls by more than tissue loss explains (adaptive thermogenesis; Rosenbaum &amp; Leibel 2010; Fothergill 2016). The size is an <strong>assumption we chose, not a published constant</strong>: burn drops by about <strong>14% of the cut in intake</strong> from your starting maintenance, building over about two weeks. The papers report the direction and rough size (holding a 10% lower weight lowered 24-hour expenditure about 20–25%, which is 10–15% below what tissue change explains; in the Biggest Loser follow-up the extra slowing was about 500 kcal a day at 6 years, with large differences between people), but not this coefficient. For a typical 500–700 kcal cut that's 70–100 kcal a day, roughly a 3–5% slowdown. If a fixed intake asks for more than your fat can supply, the body conserves harder (Keys 1950; Dulloo &amp; Jacquet 1998; we did not read these two in full): extra adaptation covers the gap up to <strong>25% of burn</strong>, and only the remainder comes from lean tissue. Recommended plans set each week's intake from this adapted burn, and adaptation stays in place while you hold a lower weight.</p>
         <p><strong>Where losses come from.</strong> Inside the ceiling, the share of weight lost as lean tissue has two parts. The first follows the fat-dependent curve (Forbes 2000) (leaner people lose more lean); resistance training (to ~0 with 4+ sessions a week) and adequate protein shrink it. The second is a <strong>structural share</strong> in larger bodies that training can't protect: the non-fat part of adipose tissue, skin, and load-bearing muscle. It rises from 0 at 18% body fat (men) / 28% (women) to 12% of weight lost at 38% / 48%, ×1.15 from age 60. Together, larger adults who lift lose about <strong>10–18% of weight as lean</strong>, and about 20–25% without lifting (Villareal 2017; Weinheimer 2010). Energy beyond the ceiling that adaptation doesn't cover comes from lean tissue at ~1,800 kcal/kg. Gains: lean tissue costs ~2,500 kcal/kg including synthesis, up to the training-specific monthly rate (see Goal, Advanced). Any extra energy is stored as fat.</p>
         <p><strong>Safety limits.</strong> Recommended intake never drops below 1,200 kcal (women) or 1,500 kcal (men) a day (NHLBI 1998). Body fat can't go below essential fat (5% men, 12% women), and results under 8% (men) or 18% (women) are flagged. Projections of a fixed intake (what you eat, or PSMF) <strong>stop</strong> when body fat reaches 8% / 18%, BMI drops below 18.5, or lean mass falls below 80% of where you started, and say why; they never extrapolate past those points. Week-one pace above 1.5% of body weight a week is flagged. Pregnancy and eating-disorder history change the plan or prompt a consult.</p>
@@ -5818,7 +5814,7 @@ function migrateNone(saved) { try { syncLiftRir(); } catch (e) { /* */ }   // pr
   const m = saved && saved.move; if (m && m.preset === "none" && !m.noLift && (saved.maxStep || 0) >= 3 && !m.plannerOn) { S.move.noLift = true; } 
   { const f = S.food, hasR = f.rmr >= 600 && f.rmr <= 5000, hasT = f.tdeeKnown >= 800 && f.tdeeKnown <= 8000;
     if (f.burnKind !== "rmr" && f.burnKind !== "tdee") f.burnKind = hasR && hasT ? "tdee" : hasT ? "tdee" : hasR ? "rmr" : null;
-    if (f.bmrEq === "katch") { const p = S.profile; const measured = p.bfMode === "known" || (p.bfMode === "scale" && (p.scaleFatKg > 0 || (p.subqFatKg > 0 && p.viscFatKg > 0))); if (!measured) f.bmrEq = "mifflin"; } }
+    f.bmrEq = bfUsesKatch() ? "katch" : "mifflin"; }
   migrateMacroStyle(saved); }
 try { const saved = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "null"); if (saved && saved.v === 1) { S = merge(defaults(), saved); migrateNone(saved); HAD_SAVED = !!((saved.maxStep || 0) > 1 || (saved.goal && saved.goal.touched) || (saved.profile && saved.profile.weightKg && saved.step > 0)); } } catch (e) { /* storage unavailable */ }
 try { a1cMigrate(); } catch (e) { /* keep going without the old A1c entries */ }
@@ -5884,7 +5880,7 @@ function measuredKnown() { const f = S.food, k = f.burnKind;
   if (k === "rmr" && f.rmr >= 600 && f.rmr <= 5000) return { rmr: f.rmr };
   if (k === "tdee" && f.tdeeKnown >= 800 && f.tdeeKnown <= 8000) return { tdee: f.tdeeKnown };
   return null; }
-function calFor(mv, fat, lean) { const known = isAdv() ? measuredKnown() : null; const base = known ? E.calibrate(S.profile, mv, fat, lean, S.food.bmrEq, known) : null;
+function calFor(mv, fat, lean) { const known = measuredKnown(); const base = known ? E.calibrate(S.profile, mv, fat, lean, S.food.bmrEq, known) : null;
   const rf = S.refit && S.refit.applied && !refitOff ? S.refit.k : 1; if (rf === 1) return base;
   return Object.assign({}, base || {}, { tdeeK: ((base && base.tdeeK) || 1) * rf }); }
 let refitOff = false;
@@ -6142,24 +6138,23 @@ function revealExact() {
   setTimeout(() => x.classList.remove("flash"), 1900);
 }
 
-let bmrEqNote = "";
 function hasMeasuredBurn() { const f = S.food, k = f.burnKind;
   return (k === "rmr" && f.rmr >= 600 && f.rmr <= 5000) || (k === "tdee" && f.tdeeKnown >= 800 && f.tdeeKnown <= 8000); }
-function applyBurnGuards() {
-  const f = S.food, measuredBf = bfInfo().source === "measured";
-  if (f.bmrEq === "katch" && !measuredBf) { f.bmrEq = "mifflin"; bmrEqNote = "Katch-McArdle needs a measured body fat (typed or from a smart scale), so this is using the standard Mifflin formula instead."; }
-  else if (measuredBf) bmrEqNote = "";
-}
+function bfUsesKatch() { const b = bfInfo(); return b.source === "measured" || b.source === "navy"; }
+function autoBmrEq() { return bfUsesKatch() ? "katch" : "mifflin"; }
+function applyBurnGuards() { S.food.bmrEq = autoBmrEq(); }
+let burnKnownOpen = null;   // null until first render: auto-open if a measured number is already saved
 function renderBurnInputs() {
   const f = S.food, kind = f.burnKind === "tdee" ? "tdee" : "rmr";
   $$('input[name="food.burnKind"]').forEach((r) => { r.checked = r.value === (f.burnKind || "rmr"); });
   const rmrF = $("#burn-rmr-field"), tdeeF = $("#burn-tdee-field");
   if (rmrF) rmrF.hidden = kind === "tdee";
   if (tdeeF) tdeeF.hidden = kind !== "tdee";
-  const eq = $("#bmr-eq-wrap"); if (eq) eq.hidden = hasMeasuredBurn();
-  const katch = $("#bmr-katch-opt"); const measuredBf = bfInfo().source === "measured";
-  if (katch) { katch.hidden = !measuredBf; katch.disabled = !measuredBf; }
-  const note = $("#bmr-eq-note"); if (note) { note.textContent = bmrEqNote; note.hidden = !bmrEqNote; }
+  if (burnKnownOpen === null) burnKnownOpen = hasMeasuredBurn();
+  const open = !!burnKnownOpen;
+  const body = $("#burn-known-body"), btn = $("#burn-known-toggle");
+  if (body) body.hidden = !open;
+  if (btn) { btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Hide test result" : "Have a test result? Enter it"; }
 }
 function compute() { applyBurnGuards(); { const h = S.profile.health, g = S.goal; if (S.profile.sex !== "f") { if (h.bf !== "none") h.bf = "none"; h.bfPump = false; h.bfMulti = false; h.pregnant = false; } if (E.holdsGoal(h) && g.type !== "maintain") g.type = "maintain"; else if (h.edHistory && g.type === "maxloss") g.type = "steady"; if (S.food.psmf && ["gain", "bulk", "maintain", "recomp"].includes(g.type)) { S.food.psmf = false; S.food.psmfNote = true; } else if (S.food.psmfNote && !["gain", "bulk", "maintain", "recomp"].includes(g.type)) S.food.psmfNote = false; }   // PSMF is a fat-loss tool only   // v7.6.3 sweep: a saved or linked state can't bypass the disabled goals
   try { R = E.project(engineInput()); manualMacros(); } catch (e) { R = { blocked: ["Something in the inputs couldn't be calculated. Check the highlighted fields."] }; }
@@ -7395,7 +7390,7 @@ function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
     .map(([v, k]) => `<span class="wchip"><strong>${v}</strong>${k}</span>`).join("");
   $("#burn").innerHTML = `<div class="bd">${rows.map(([k, v, hl]) => `<div class="bd-row ${hl ? "hl" : ""}"><span>${k}</span><span class="t"><i style="width:${Math.max(0.5, 100 * v / a.tdee).toFixed(1)}%"></i></span><span class="n">${fK(v)}</span></div>`).join("")}</div>
   <div class="bd-total"><span class="muted">Estimated daily burn</span><b>${fK(a.tdee)} kcal</b></div>
-  ${hasMeasuredBurn() ? `<p class="hint mt1">${S.food.burnKind === "rmr" ? "Resting burn is the measured number you typed. The other parts are still estimated from your steps and training." : "The total is the measured daily burn you typed, so each part is scaled to match it."}</p>` : ""}
+  <p class="hint mt1" id="burn-how">${hasMeasuredBurn() ? (S.food.burnKind === "rmr" ? "Resting burn is the measured number you typed. The other parts are still estimated from your steps and training." : "The total is the measured daily burn you typed, so each part is scaled to match it.") : (S.food.bmrEq === "katch" ? "Estimated from your height, weight, age, sex, body fat and activity." : "Estimated from your height, weight, age, sex and activity.")}</p>
   <p class="hint mt1">Instead of guessing a single "activity multiplier", this one is built from what you actually do. Your total works out to <strong>${a.multiplier.toFixed(2)}× your BMR</strong>, which is "${E.multiplierLabel(a.multiplier)}" on the classic scale (1.2 sedentary to 1.9 extremely active). For you, going from 3,000 to 10,000 steps adds about <strong>${fK(tenK)} kcal</strong>. The popular "10,000 steps = 500 kcal" figure counts calories you'd burn sitting anyway.</p>`;
 }
 
@@ -9223,11 +9218,11 @@ const LAZY = {};
 window.__BP = { muscleRegions: (m, x) => (E.muscleRegions ? E.muscleRegions(m, x) : null), get S() { return S; }, get R() { return R; }, get V() { return V; }, $, esc, fK, fW, fP, fWk, E, effMove, pftInsideStage, rampColor, renderViews: () => renderViews(), fDate, pftCtSkin, pftInsideOpen: () => pftInsideOpen(), save: () => save(), a1cItems: () => a1cSorted().map((x) => ({ ...x })), a1cPut: (v, d) => { a1cPut(v, d); fillInputs(); update(); }, a1cDel: (id) => { a1cDel(id); fillInputs(); update(); }, a1cToday, renderSummary: () => renderSummary(), go: (n) => go(n) };
 function lazyLoad(src) { if (LAZY[src]) return LAZY[src]; LAZY[src] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return LAZY[src]; }
 (function () { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/v7655.css?v=7696"; document.head.appendChild(l); })();
-function renderSnapshot() { if (typeof window.renderSnapshotNow === "function") return window.renderSnapshotNow(); const b = $("#hs-card"); if (b && R && !R.blocked) lazyLoad("assets/health-snapshot.js?v=7766").then(() => window.renderSnapshotNow(), () => {}); }
-function a1cCardHtml() { if (typeof window.a1cCardHtmlNow === "function") return window.a1cCardHtmlNow(); lazyLoad("assets/a1c-log.js?v=7766").then(() => { if (V.open && V.view === "home") renderViews(); }, () => {}); return `<div class="v-card a1-card" id="a1-card"><h2>A1c log</h2><p class="hint">Loading…</p></div>`; }
+function renderSnapshot() { if (typeof window.renderSnapshotNow === "function") return window.renderSnapshotNow(); const b = $("#hs-card"); if (b && R && !R.blocked) lazyLoad("assets/health-snapshot.js?v=7767").then(() => window.renderSnapshotNow(), () => {}); }
+function a1cCardHtml() { if (typeof window.a1cCardHtmlNow === "function") return window.a1cCardHtmlNow(); lazyLoad("assets/a1c-log.js?v=7767").then(() => { if (V.open && V.view === "home") renderViews(); }, () => {}); return `<div class="v-card a1-card" id="a1-card"><h2>A1c log</h2><p class="hint">Loading…</p></div>`; }
 window.BodyPlanFig3D = window.BodyPlanFig3D || { state: { on: false, failed: false, where: null } };
 function f3dMount() { if (window.__NO_PFT_FIG) return; if (NOFIG && !(S.step === 5 && $("#fig-card") && $("#fig-card").open)) return; if (typeof window.f3dMountNow === "function") return window.f3dMountNow(); if (!R || R.blocked) return;
-  lazyLoad("assets/fig3d-pft.js?v=7766").then(() => window.f3dMountNow(), () => { window.BodyPlanFig3D.state.failed = true; const h = document.getElementById("sum-pft"); if (h && !h.innerHTML) { h.hidden = false; h.innerHTML = `<figure class="f3d-fbfig"><img src="assets/f3d-ct-fallback.webp" alt="Example cross-section through the middle of the model" width="720" height="560"><figcaption>Example cross-section. The 3D model can't load on this device.</figcaption></figure>`; } }); }
+  lazyLoad("assets/fig3d-pft.js?v=7767").then(() => window.f3dMountNow(), () => { window.BodyPlanFig3D.state.failed = true; const h = document.getElementById("sum-pft"); if (h && !h.innerHTML) { h.hidden = false; h.innerHTML = `<figure class="f3d-fbfig"><img src="assets/f3d-ct-fallback.webp" alt="Example cross-section through the middle of the model" width="720" height="560"><figcaption>Example cross-section. The 3D model can't load on this device.</figcaption></figure>`; } }); }
 function printRegional(s, e) { const k = changeKind(s, e), c = FD.change(depotsAt(s.fatKg), depotsAt(e.fatKg)), m = muscleSplit(S.profile.sex, e.leanKg - s.leanKg);
   const fat = `around the organs ${fWd(c.vat.kg)} (${fPct(c.vat.pct)}), under the skin ${fWd(c.sub.kg)} (${fPct(c.sub.pct)})`, mus = `upper body ${fWd(m.up)}, legs &amp; glutes ${fWd(m.lo)}`;
   return `<p class="small"><b>${{ loss: "Where fat comes off first", gain: "Where muscle builds, and where fat would add", recomp: "Where you lose fat and gain muscle", hold: "Where things shift" }[k]} (estimate):</b> ${k === "gain" ? `lean (mostly muscle): ${mus}; fat: ${fat}.` : k === "recomp" ? `fat: ${fat}; lean (mostly muscle): ${mus}.` : `fat ${fat}.`}</p>`; }
@@ -10149,6 +10144,7 @@ function bind() {
     if (t.dataset.gchip != null) { const e = S.move.lifts[+t.dataset.gchip]; if (!e) return; const k = t.dataset.g, on = (E.rowWeights(e)[k] || 0) > 0;
       e.groupW = { ...(e.groupW || {}), [k]: on ? 0 : 1 }; delete e.groups; update(); return; }
     if (t.dataset.greset != null) { const e = S.move.lifts[+t.dataset.greset]; if (e) { delete e.groupW; delete e.groups; } update(); return; }
+    if (t.id === "burn-known-toggle") { burnKnownOpen = !burnKnownOpen; renderBurnInputs(); if (burnKnownOpen) { const f = $("#burn-known-body input[data-f]:not([hidden])") || $("#burn-rmr-field input[data-f]"); f && f.focus(); } return; }
     if (t.id === "lift-add") { if (S.move.lifts.length < 5) S.move.lifts.push({ type: "bodyweight", effort: "moderate", min: 30, days: 1 }); update(); const r = $$("#lift-list select[data-lt]"); if (r.length) r[r.length - 1].focus(); return; }
     if (t.closest("[data-ldel]")) { S.move.lifts.splice(+t.closest("[data-ldel]").dataset.ldel, 1); liftSig = ""; update(); return; }
     if (t.id === "cardio-add") { if (S.move.cardio.length < 5) S.move.cardio.push({ type: "walking", effort: "moderate", by: "effort", min: 0 }); update(); const r = $$("#cardio-list select[data-ct]").pop(); r && r.focus(); return; }
