@@ -1323,6 +1323,16 @@ export const hormoziRecipeNotes = [
 
 export const referenceVideos = [
   {
+    facebookUrl:
+      "https://www.facebook.com/thebrainmazeofficial/videos/how-your-body-turns-food-into-energy-how-does-your-body-turn-a-meal-into-energy-/1338881138268081/",
+    title: "How Your Body Turns Food Into Energy",
+    credit: "The Brain Maze on Facebook",
+    summary:
+      "This third-party reel walks through how a meal tends to be digested and turned into energy, and what typically happens to fuel that isn’t used right away. Shared for education only; Theosis Health isn’t affiliated with The Brain Maze.",
+    anchor: "food-into-energy",
+    vertical: true,
+  },
+  {
     videoId: "-BcGPN2nXs0",
     title: "How Much Protein Is Too Much for Your Kidneys?",
     credit: "Dr. Layne Norton",

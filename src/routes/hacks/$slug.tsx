@@ -560,14 +560,26 @@ function HackExtras({ slug }: { slug: HackSlug }) {
     return (
       <div className="mt-10 space-y-8">
         {referenceVideos.map((video) => (
-          <div key={video.videoId}>
-            <VideoCard
-              videoId={video.videoId}
-              title={video.title}
-              credit={video.credit}
-              summary={video.summary}
-              anchor={video.anchor}
-            />
+          <div key={video.anchor}>
+            {"facebookUrl" in video ? (
+              <VideoCard
+                provider="facebook"
+                facebookUrl={video.facebookUrl}
+                vertical={video.vertical}
+                title={video.title}
+                credit={video.credit}
+                summary={video.summary}
+                anchor={video.anchor}
+              />
+            ) : (
+              <VideoCard
+                videoId={video.videoId}
+                title={video.title}
+                credit={video.credit}
+                summary={video.summary}
+                anchor={video.anchor}
+              />
+            )}
             {"usedOn" in video ? (
             <p className="mt-3 text-sm text-muted">
               Also on{" "}
