@@ -818,6 +818,9 @@ figure[data-f3]{position:relative}
 .g-exact-sub{margin:0 0 .5rem}
 .g-exact-note{margin:.4rem 0 0}
 .lift-customize{margin-top:.6rem;width:100%;justify-content:center}
+.lift-vol-line{margin:.5rem 0 0;color:var(--muted)}
+.lift-vol-line .link-btn{font:inherit;padding:0;min-height:0;vertical-align:baseline}
+.lift-vol{margin-top:.7rem;padding:.85rem 1rem;border-radius:var(--r-md);box-shadow:0 0 0 1px var(--border);background:rgba(231,237,245,.03)}
 .lift-ex{margin-top:.5rem}
 
 /* v6.3: grouped regional table (lean / fat) */
@@ -1187,7 +1190,7 @@ input[type="checkbox"],input[type="radio"]{min-width:24px;min-height:24px}
 .optout{display:flex;gap:.65rem;align-items:flex-start;margin:.35rem 0 .6rem;padding:.6rem .75rem;border:1px solid var(--line,#33404d);border-radius:10px;cursor:pointer}
 .optout input{margin-top:.25rem;width:1.1rem;height:1.1rem;flex:none}
 .optout span{display:flex;flex-direction:column;gap:.1rem}.optout small{opacity:.8}
-#lift-adv[hidden],#lift-box[hidden],#cardio-wrap[hidden],#lift-fieldset[hidden],#lift-groups[hidden]{display:none!important}
+#lift-adv[hidden],#lift-box[hidden],#lift-vol[hidden],#lift-vol-line[hidden],#cardio-wrap[hidden],#lift-fieldset[hidden],#lift-groups[hidden]{display:none!important}
 
 /* v7.6.16: floating "Ask Theosis" bubble, bottom right on every step */
 .ask-fab{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:34;display:inline-flex;align-items:center;gap:.5rem;min-height:3.25rem;min-width:3.25rem;padding:.7rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:var(--accent-strong);color:var(--accent-fg);font:600 .95rem/1 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;justify-content:center}
@@ -2250,6 +2253,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                   <label class="opt opt-custom" id="lift-custom-opt"><input type="radio" name="move.preset" value="custom"><span class="box"><b>Custom</b><small>Pick the kind of lifting, exercises, minutes and days</small></span></label>
                 </div>
               </fieldset>
+              <p class="hint lift-vol-line" id="lift-vol-line" hidden></p>
               <button type="button" class="btn btn-ghost lift-customize" id="lift-customize">✎ Customize lifting: choose type, exercises, minutes and days</button>
               <p class="hint lift-min-note" id="lift-min-note" hidden><b>Minimalist, the minimum effective dose.</b> Twice a week, do one set to failure each of a push (e.g. push-ups or a press), a pull (e.g. rows or pull-downs) and a leg movement (e.g. squats or leg press), using rest-pause: rest 10–20 seconds and keep going for a few more reps. It's a complete, sustainable habit that keeps your muscle in a deficit and builds it steadily, especially early on. Bigger programs add muscle faster.<br><span class="small">Evidence: in trained men a single set of 6–12 reps, 2–3 times a week, raised strength (Androulakis-Korakakis, Fisher &amp; Steele 2020 meta-analysis). Reviews of minimal-dose training (Iversen 2021; Fyfe 2022) suggest about 4+ hard sets per muscle a week for growth. Muscle keeps growing with more weekly sets, with diminishing returns (Schoenfeld, Ogborn &amp; Krieger 2017), so minimalist builds more slowly. Keeping muscle takes much less than building it (Bickel 2011). How much slower the model assumes is an estimate.</span></p>
               <div class="lift-groups adv-only" id="lift-groups" hidden></div>
@@ -2259,14 +2263,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                 <p class="hint" id="lift-sum"></p>
                 <p class="hint">Burn uses 2011 Compendium values, counting only what's above your resting burn. Afterburn (EPOC) after lifting adds roughly 5–15% of a session's burn, a few dozen kcal at most, so it's left out. Muscle gain follows how often and how hard you train each muscle: about 2 or more solid sessions a week reach the full rate for your level.</p>
               </div>
-              <div class="adv-only adv-block" id="lift-adv">
-                <p class="label">Lifting details <span class="adv-tag">Advanced</span></p>
-                <fieldset class="seg sm seg-wrap"><legend class="sr-only">Lifting style</legend>
-                  <label><input type="radio" name="move.adv.style" value="hypertrophy"><span>Hypertrophy</span></label>
-                  <label><input type="radio" name="move.adv.style" value="strength"><span>Strength</span></label>
-                  <label><input type="radio" name="move.adv.style" value="circuit"><span>Circuit / CrossFit</span></label>
-                  <label><input type="radio" name="move.adv.style" value="mixed"><span>Mixed</span></label>
-                </fieldset>
+              <div class="adv-only lift-vol" id="lift-vol" hidden>
+                <p class="label">Weekly volume <span class="adv-tag">Advanced</span></p>
                 <div class="row mt-s">
                   <label class="field" data-field="liftSets"><span class="label">Hard sets per muscle a week</span>
                     <span class="control"><input data-f="liftSets" inputmode="numeric"><span class="unit">sets</span></span><span class="err"></span></label>
@@ -2278,7 +2276,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                     </fieldset></div>
                   <p class="hint lift-rir-src" id="lift-rir-src" hidden>Effort comes from <b>Reps left in the tank</b> on your lifting above, so there's one effort scale.</p>
                 </div>
+                <p class="hint" id="lift-vol-reset-wrap" hidden><button type="button" class="link-btn" data-lift-vol="reset">Reset to the preset</button></p>
                 <p class="hint" id="lift-adv-note"></p>
+              </div>
+              <div class="adv-only adv-block" id="lift-adv">
+                <p class="label">Lifting details <span class="adv-tag">Advanced</span></p>
+                <fieldset class="seg sm seg-wrap"><legend class="sr-only">Lifting style</legend>
+                  <label><input type="radio" name="move.adv.style" value="hypertrophy"><span>Hypertrophy</span></label>
+                  <label><input type="radio" name="move.adv.style" value="strength"><span>Strength</span></label>
+                  <label><input type="radio" name="move.adv.style" value="circuit"><span>Circuit / CrossFit</span></label>
+                  <label><input type="radio" name="move.adv.style" value="mixed"><span>Mixed</span></label>
+                </fieldset>
               </div>
               <div class="cardio-box" id="cardio-box">
                 <div class="section-head"><h2>Cardio</h2></div>
@@ -2584,7 +2592,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
         <p><strong>Where you lose it first.</strong> Each depot follows a power law of the engine's total fat mass (after Hallgreen &amp; Hall 2008), so the before, week-N and goal figures all come from the same trajectory. Visceral fat falls about 1.2–1.3× faster than total fat early on (power-law exponent about 1.3 from Hallgreen &amp; Hall 2008), and the gap narrows with larger losses (Chaston &amp; Dixon 2008). In kilograms, most of the fat lost still comes from under the skin (Merlotti 2017). Hip and thigh fat is the most stubborn, especially in women (Karpe &amp; Pinnick 2015). Liver fat falls fastest (Lim 2011) and is only drawn, not reported as a number. All of these are population-average estimates, not measurements. DEXA or MRI can measure them.</p>
         <p><strong>Fat pattern: medical facts first (v5).</strong> The "where you carry it" score blends signals, with medical facts weighted more than self-report. Type 2 diabetes (the answer you selected, or an A1c of 6.5% or more / fasting glucose of 126 or more when you left the answer as unsure) pushes strongly toward fat around the organs (+0.8); prediabetes or an A1c of 5.7–6.4% / fasting glucose 100–125, when the answer is unsure, moderately (+0.4). If you selected no diabetes, a high A1c or fasting glucose does not change that status (a note appears). Fatty liver +0.4. High body fat or BMI with no diabetes and labs that don't disagree points to mostly under-the-skin fat (−0.35, or −0.5 at BMI 35+ / body fat 35%+ men, 43%+ women). Waist-to-height ratio adds its own term, and 0.6 or more (a waist over 60% of your height) adds +0.25 toward organ fat (NICE NG246). Your own answers and a photo still count, at 0.6× when medical facts are present. The one-line "why" names the strongest reason.</p>
         <p><strong>Cardio types (v5).</strong> Burn = net MET × body weight (kg) × hours, where net MET is the 2011 Compendium value minus 1 (the resting part is already in your daily burn). Easy / moderate / hard: walking 2.8 / 3.5 / 5.0; incline walking 5.3 / 6.5 / 8.0 (moderate interpolated); cycling 4.8 / 6.8 / 8.8; running 8.3 / 9.8 / 11.0; rowing 4.8 / 7.0 / 8.5; swimming 5.8 / 8.3 / 9.8; HIIT 4.3 / 8.0 / 9.0; sports 4.0 / 6.0 / 8.0. In Advanced, cardio can be entered by average heart rate (Keytel 2005), by pace (ACSM walking and running equations) or as watch calories, which are used as given (watches often overestimate).</p>
-        <p><strong>Advanced mode (v5).</strong> Lifting style, hard sets per week (default 10) and how close sets go to failure scale the muscle-gain rate modestly (0.5–1.2×: more weekly sets build more muscle, with diminishing returns past about 10; Schoenfeld 2017; Pelland 2026. Training closer to failure helps a little; Refalo 2023; Robinson 2024) and the lifting burn. A measured resting burn or total burn calibrates day 0 (the model keeps its adaptation from there). DEXA body fat replaces the estimate. Custom grams as % split the day's target; as grams they become what you eat. Breaks from the diet: refeed days set intake to maintenance on the last 1–2 days of each week of a fat-loss plan, and optional longer diet breaks add a week at maintenance every 6, 8 or 12 weeks, which slows it honestly (Campbell 2020; Peos 2021; Byrne 2018).</p>
+        <p><strong>Advanced mode (v5).</strong> Lifting style, weekly hard sets and how close sets go to failure scale the muscle-gain rate modestly (0.5–1.2×: more weekly sets build more muscle, with diminishing returns past about 10; Schoenfeld 2017; Pelland 2026. Training closer to failure helps a little; Refalo 2023; Robinson 2024) and the lifting burn. Each preset implies a weekly set count (Minimalist about 4, 2–3 a week about 10, 4+ a week about 16) until you type your own in Customize lifting. A measured resting burn or total burn calibrates day 0 (the model keeps its adaptation from there). DEXA body fat replaces the estimate. Custom grams as % split the day's target; as grams they become what you eat. Breaks from the diet: refeed days set intake to maintenance on the last 1–2 days of each week of a fat-loss plan, and optional longer diet breaks add a week at maintenance every 6, 8 or 12 weeks, which slows it honestly (Campbell 2020; Peos 2021; Byrne 2018).</p>
         <p><strong>Anatomy views (v6).</strong> Under the figure, <em>Body</em> is the default; <em>Fat + muscle</em> peels the fat under the skin off one side to show the muscle; <em>Inside</em> opens a window into the abdomen showing fat around the organs (yellow lobules over the gut), the liver and the fat layer; <em>Muscle</em> hides the fat. Everything is driven by the same fat-pattern engine as the rest of the plan: visceral fat in kg, fat under the skin, and liver fat (%) for each body, now and at goal, so the visceral and liver fat visibly fall first (visceral about 1.2–1.3× faster than total fat early on; hips and thighs last; Merlotti 2017, Hallgreen &amp; Hall 2008). Liver fat is graded with MRI-PDFF bands (under 5% normal, 5–17.4% mild, 17.4–22.1% moderate, above 22.1% severe; Tang 2013); the liver turns patchy, mottled pale yellow-tan with fine fat droplets as it rises (steatosis), and fat around the organs is drawn as lobules with fine septa and vessels. When zoomed in (+, Close-up, pinch or Ctrl + scroll), dragging moves the view; <em>Move</em> switches drag between moving and rotating (Shift-drag does the other) and <em>Reset</em> recenters. Teal dots show glycogen (stored carbohydrate) in muscle and liver: fuller with more carbohydrate per kg of lean mass, lower in the liver during a deficit, and blunted by liver fat (insulin resistance; Shulman 1990). These are illustrations from your estimates, not a scan. Organs are generated in code (no scanned or Z-Anatomy meshes).</p>
         <p><strong>Diabetes status.</strong> Diabetes status is the answer you select (no diabetes, prediabetes, type 2, type 1 or another type). If you leave it as unsure, an A1c of 6.5% or higher or a fasting glucose of 126 or more is counted as diabetes for the fat pattern and the threshold estimate, and 5.7–6.4% or 100–125 as prediabetes (education only, not a diagnosis). If a typed A1c or fasting glucose disagrees with the answer you selected, a note appears and we use your answer everywhere. A1c is also shown on a bar of the American Diabetes Association reference ranges (below 5.7% normal, 5.7–6.4% prediabetes, 6.5% or higher diabetes). The simulator doesn't forecast A1c.</p>
         <p><strong>Lifting (v6).</strong> Quick choices: None, <em>Minimalist</em>, 2–3 or 4+ a week. Minimalist is the minimum effective dose: twice a week, one rest-pause set to failure each of a push, a pull and a leg movement (about 10–20 minutes). It keeps muscle in a deficit about as well as 2–3 full sessions and builds it at roughly 55–75% of their rate (a model estimate, not a trial result), with little calorie burn. A single hard set can raise strength in trained men Androulakis-Korakakis 2020. Reviews of minimal doses suggest about 4 or more weekly sets per muscle for growth Iversen 2021, Fyfe 2022. Keeping muscle takes much less volume than building it Bickel 2011, and more sets tend to bring more growth Schoenfeld 2017. Advanced adds <em>Custom</em> rows like cardio: type (heavy strength, hypertrophy, circuit / CrossFit-style, bodyweight, machines, Minimalist), effort, minutes a session and days a week. Burn = days × minutes × (Compendium MET − 1) × kg (2011 Compendium 02020–02054; e.g. vigorous resistance training 6.0, moderate 3.5–5.0, circuit 8.0). Afterburn (EPOC) adds only about 5–15% of a session's burn, so it is left out. Each row adds a weekly training stimulus (sessions × type × effort × session length); about 2+ solid sessions a week per muscle reach the full gain rate for your level, fewer give less, and none gives no gain and more lean loss in a deficit. A separate retention score weights intensity, since keeping muscle needs much less volume than building it. With custom rows, the Advanced style / sets / reps-in-reserve settings are not applied (no double counting).</p>
@@ -2917,13 +2925,36 @@ function liftCustom(rows) {
     X += e.days * T.q * f * dur * (e.xMul || 1); Xr += e.days * T.r * f * Math.sqrt(Math.min(1, e.min / T.ref)) * (e.xMul || 1); }   // xMul: lifting-log set volume (assets/liftlog.js), 1 otherwise
   return { sessions, min, netMin, X, Xr };
 }
+/* Daily 1203: each lifting preset implies a weekly hard-sets value when the person hasn't typed their own.
+   Minimalist ≈ 4 (already built into the short sessions; Advanced can scale relative to that 4), 2–3 a week ≈ 10 (the
+   typical-program reference), 4+ a week ≈ 16. The 16-set bump is modest (the 10-set curve only rises slowly past 10;
+   Schoenfeld 2017; Pelland 2026). Simple mode still ignores these Advanced volume tweaks. */
+const PRESET_SETS = { min: 4, "2-3": 10, "4+": 16 };
+function impliedSets(preset) { return PRESET_SETS[preset] || 10; }
+function setsOwn(move) { const a = move && move.adv; return !!(a && a.setsOwn && a.sets != null && isFinite(+a.sets)); }
+function effectiveSets(move) {
+  if (setsOwn(move)) return clamp(+move.adv.sets, 0, 40);
+  if (move && PRESET_SETS[move.preset] != null) return impliedSets(move.preset);
+  return 10;
+}
+// weekly hard sets per muscle: dose-response with diminishing returns (Schoenfeld 2017; Pelland 2026): 10 sets = 1.0
+function setsVolumeFactor(sets) { sets = Math.max(0, Math.min(40, +sets)); return sets <= 0 ? 0.5 : sets < 10 ? 1 + 0.25 * Math.log2(sets / 10) : 1 + 0.1 * Math.log2(sets / 10); }
 function liftFactors(move) {
-  if (liftRows(move)) return { burn: 1, gain: 1, net: 0, custom: true };   // custom rows carry their own burn and stimulus (no double counting)
+  if (liftRows(move)) {
+    // custom rows carry their own burn and stimulus (no double counting). Minimalist is one of those row presets; in
+    // Advanced, a typed volume or a changed "reps left" scales only relative to its built-in ~4 hard sets / 2–3 reps left.
+    if (move && move.preset === "min" && move.adv) {
+      const adv = move.adv, sets = effectiveSets(move), fSets = setsVolumeFactor(sets), fRef = setsVolumeFactor(4);
+      const fRir = { "0-1": 1.05, "2-3": 1.0, "4+": 0.85 }[adv.rir || "2-3"] || 1;
+      const gain = Math.max(0.5, Math.min(1.2, (Math.max(0.5, Math.min(1.15, fSets)) * fRir) / Math.max(0.5, Math.min(1.15, fRef))));
+      return { burn: 1, gain, net: 0, custom: true, sets, style: adv.style || "mixed" };
+    }
+    return { burn: 1, gain: 1, net: 0, custom: true };
+  }
   const adv = move && move.adv ? move.adv : null;
-  if (!adv) return { burn: 1, gain: 1, net: 3.0 };
-  const st = LIFT_STYLE[adv.style] || LIFT_STYLE.mixed, sets = Math.max(0, Math.min(40, adv.sets == null ? 10 : +adv.sets));
-  // weekly hard sets per muscle: dose-response with diminishing returns (Schoenfeld 2017; Pelland 2026): 10 sets = 1.0
-  const fSets = sets <= 0 ? 0.5 : sets < 10 ? 1 + 0.25 * Math.log2(sets / 10) : 1 + 0.1 * Math.log2(sets / 10);
+  if (!adv) return { burn: 1, gain: 1, net: 3.0 };   // Simple mode: frequency steps only
+  const st = LIFT_STYLE[adv.style] || LIFT_STYLE.mixed, sets = effectiveSets(move);
+  const fSets = setsVolumeFactor(sets);
   // proximity to failure (reps in reserve): modest effect (Refalo 2023; Robinson 2024)
   const fRir = { "0-1": 1.05, "2-3": 1.0, "4+": 0.85 }[adv.rir || "2-3"] || 1;
   const gain = Math.max(0.5, Math.min(1.2, st.gain * Math.max(0.5, Math.min(1.15, fSets)) * fRir));
@@ -3170,9 +3201,9 @@ function weeklySets(move) {
   if (logRow) { for (const k of MUSCLE_KEYS) sets[k] = Math.max(0, +logRow.setsW[k] || 0); return { sets, src: "log", rows }; }
   const raw = {}; let mx = 0; for (const k of MUSCLE_KEYS) { raw[k] = 0; for (const r of rows) raw[k] += r.days * r.x * ((r.wSum || r.w)[k] || 0); mx = Math.max(mx, raw[k]); }
   if (mx <= 0) return null;
-  const adv = move && move.adv && move.adv.sets != null && isFinite(+move.adv.sets) ? clamp(+move.adv.sets, 0, 40) : null;
-  for (const k of MUSCLE_KEYS) sets[k] = adv != null ? adv * raw[k] / mx : SETS_PER_SESSION * raw[k];
-  return { sets, src: adv != null ? "sets" : "est", rows };
+  const advN = (move && move.adv) ? (setsOwn(move) ? clamp(+move.adv.sets, 0, 40) : (PRESET_SETS[move.preset] != null ? impliedSets(move.preset) : null)) : null;
+  for (const k of MUSCLE_KEYS) sets[k] = advN != null ? advN * raw[k] / mx : SETS_PER_SESSION * raw[k];
+  return { sets, src: advN != null ? "sets" : "est", rows };
 }
 /** regional split of lean gain: {share{g} (sums to 1), nat{g}, f{g}=share/nat, sets{g}, trained{g}, spill{g}, factor, volume, coverage, groups[]} (null without lifting) */
 function muscleRegions(move, sex) {
@@ -3837,7 +3868,7 @@ function nextStepsFor(R) {
 const cancerRanges = (kg) => ({ kcalLo: Math.round(kg * 25 / 5) * 5, kcalHi: Math.round(kg * 30 / 5) * 5, protLo: Math.round(kg * 1.0), protHi: Math.round(kg * 1.5) });
 const api = { nextStepsFor, cancerRanges, cancerRec, lactInfo, lactKcal, cancerOn, holdsGoal, floorOf, OVER_BUFFER_KCAL, LEAN_LOSS_CONSERVATIVE, overFuel, LIVER_GLY_G, LIVER_GLY_KCAL, LB, K_LB, K_KG, RHO_F, TAU, K_UNC, RHO_L_LOSS, RHO_L_GAIN, FLOOR, ESSENTIAL, VERY_LEAN, GAIN_RATE, GAIN_PATH, GOALS,
   band, compareGain, BAND_SCALE, refit, params: () => ({ HALL_PA, TEF_BETA, BAND_SCALE, ADAPT_CAP: 0.25 }),
-  navyBf, bmiBf, analyze, healthSummary, a1cStatus, diabetesStatus, a1cRefHtml, A1C_REF_TEXT, psmfPlan, psmfFor, bulkSurplus, fastGainSurplus, FAST_GAIN_NOTE, BULK_SURPLUS, idealBodyWeight, structuralShare, AT_BETA, AT_TAU, BMI_STOP, LEAN_STOP, bmr, activity, multiplierLabel, referenceWeight, proteinTarget, proteinPlan, highBodyFat, surplusFor, deficitFor, planBands, GAIN_KCAL, holdRatio, ffmiTaper, CARDIO, cardioNetMet, cardioWeek, cardioEntries, LIFT_STYLE, liftFactors, lossFactor, LIFT_TYPES, LIFT_EFFORT, MIN_PRESET, applyOptOuts, liftRows, liftRowNet, liftCustom, liftGainFreq, liftRetention, calibrate, macrosFromInput, macros, leanPotentialPerDay,
+  navyBf, bmiBf, analyze, healthSummary, a1cStatus, diabetesStatus, a1cRefHtml, A1C_REF_TEXT, psmfPlan, psmfFor, bulkSurplus, fastGainSurplus, FAST_GAIN_NOTE, BULK_SURPLUS, idealBodyWeight, structuralShare, AT_BETA, AT_TAU, BMI_STOP, LEAN_STOP, bmr, activity, multiplierLabel, referenceWeight, proteinTarget, proteinPlan, highBodyFat, surplusFor, deficitFor, planBands, GAIN_KCAL, holdRatio, ffmiTaper, CARDIO, cardioNetMet, cardioWeek, cardioEntries, LIFT_STYLE, liftFactors, lossFactor, LIFT_TYPES, LIFT_EFFORT, MIN_PRESET, PRESET_SETS, impliedSets, setsOwn, effectiveSets, setsVolumeFactor, applyOptOuts, liftRows, liftRowNet, liftCustom, liftGainFreq, liftRetention, calibrate, macrosFromInput, macros, leanPotentialPerDay,
   simulate, project, MUSCLES, MUSCLE_KEYS, MUSCLE_UPPER, MUSCLE_NAT, MUSCLE_SPILL, PRESET_GROUPS, weeklySets, setsDose, PRESET_LABEL, defaultGroups, muscleRows, muscleRegions, EXERCISES, matchExercise, inferGroups, rowWeights, goalProblems, goalDirection, weeklyTraining, essentialFatKg };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 root.BodyEngine = api;
@@ -5782,7 +5813,7 @@ const defaults = () => ({
   fig: { mode: "skin", tone: 2, skin: 2, top: false, photoThumb: false },
   goal: { type: "steady", targetBf: null, targetWeightKg: null, deadline: null, window: 12, pace: 0.6, touched: false, gainMode: "lean", gainTargetKg: null, bfCeiling: null, exactW: null, exactBf: null, exactBy: null, exactLead: null, exactStretchAck: null,
     strength: { lifts: ["squat", "bench", "deadlift"], log: [] } },   // strength-goal-1123: lifts to track and dated best sets ({ key, date, wKg, reps }); arrays so merge() keeps them
-  move: { steps: 7500, preset: "none", noLift: false, noCardio: false, presetBefore: null, cardioMin: 0, cardio: [{ type: "cycling", effort: "moderate", by: "effort" }], experience: "beginner", plannerOn: false, planner: DAYS.map(() => ({ lift: 0, cardio: 0 })), adv: { style: "mixed", sets: 10, rir: "2-3" },
+  move: { steps: 7500, preset: "none", noLift: false, noCardio: false, presetBefore: null, cardioMin: 0, cardio: [{ type: "cycling", effort: "moderate", by: "effort" }], experience: "beginner", plannerOn: false, planner: DAYS.map(() => ({ lift: 0, cardio: 0 })), adv: { style: "mixed", sets: null, setsOwn: false, rir: "2-3" },
     lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {} },
   food: { proteinRef: "goal", actualOn: false, actualKcal: null, actualProtein: "moderate", actualProteinG: null, actualCarbsG: null, actualFatG: null, actualProteinEst: true, style: "balanced", dietBreakEvery: 0, bmrEq: "mifflin", psmf: false, mealDay: "everyday", favBase: "everyday", mealDiet: "balanced", mealPattern: "all", mealSrc: "rec", mealUsed: null, mealMacros: null, log: [], logUsed: false, logDone: false, psmfNoteOff: null, avgUsed: null,
     rmr: null, tdeeKnown: null, burnKind: null, refeedDays: 0, yourMacros: { on: false, unit: "pct", p: 30, c: 40, f: 30 } },
@@ -5815,6 +5846,8 @@ function migrateNone(saved) { try { syncLiftRir(); } catch (e) { /* */ }   // pr
   if (S.profile.fat.menopause === "peri") S.profile.fat.menopause = "perimenopause";   // proposals-1125: "Going through it" merged into Perimenopause
   { const h = saved && saved.profile && saved.profile.health; if (h && (!h.meds || h.meds === "unknown") && h.glucoseMeds) S.profile.health.meds = "yes"; }  // v7.6.18: the old yes/no glucose-medication flag becomes the required medication answer
   const m = saved && saved.move; if (m && m.preset === "none" && !m.noLift && (saved.maxStep || 0) >= 3 && !m.plannerOn) { S.move.noLift = true; } 
+  { const a = S.move && S.move.adv, sa = m && m.adv;   // daily-1203: old default of 10 (or a blank box) follows the preset; a typed number other than 10 stays as your own volume
+    if (a && !(sa && "setsOwn" in sa)) { if (a.sets != null && isFinite(+a.sets) && +a.sets !== 10) a.setsOwn = true; else { a.setsOwn = false; a.sets = null; } } }
   { const f = S.food, hasR = f.rmr >= 600 && f.rmr <= 5000, hasT = f.tdeeKnown >= 800 && f.tdeeKnown <= 8000;
     if (f.burnKind !== "rmr" && f.burnKind !== "tdee") f.burnKind = hasR && hasT ? "tdee" : hasT ? "tdee" : hasR ? "rmr" : null;
     f.bmrEq = bfUsesKatch() ? "katch" : "mifflin"; }
@@ -5983,7 +6016,7 @@ const FIELDS = {
   subqFat: { opt: true, conv: "w", get: () => S.profile.subqFatKg, set: (v) => (S.profile.subqFatKg = v), min: 0.5, max: 200, msg: () => (imp() ? "Enter 1–440 lb, or leave it blank." : "Enter 0.5–200 kg, or leave it blank.") },
   viscFat: { opt: true, conv: "w", get: () => S.profile.viscFatKg, set: (v) => (S.profile.viscFatKg = v), min: 0.1, max: 40, msg: () => (imp() ? "Enter 0.2–88 lb, or leave it blank." : "Enter 0.1–40 kg, or leave it blank.") },
   dexaBf: { opt: true, get: () => S.profile.dexaBf, set: (v) => (S.profile.dexaBf = v), min: 3, max: 65, msg: () => "Enter 3–65%, or leave it blank." },
-  liftSets: { get: () => S.move.adv.sets, set: (v) => (S.move.adv.sets = Math.round(v)), min: 0, max: 40, msg: () => "Enter 0–40 sets." },
+  liftSets: { opt: true, get: () => (S.move.adv && S.move.adv.setsOwn && S.move.adv.sets != null ? S.move.adv.sets : E.effectiveSets(S.move)), set: (v) => { S.move.adv = S.move.adv || { style: "mixed", rir: "2-3" }; if (v == null) { S.move.adv.sets = null; S.move.adv.setsOwn = false; } else { S.move.adv.sets = Math.round(v); S.move.adv.setsOwn = true; } }, min: 0, max: 40, msg: () => "Enter 0–40 sets, or leave it blank to follow the preset." },
   rmr: { opt: true, get: () => S.food.rmr, set: (v) => (S.food.rmr = v), min: 600, max: 5000, msg: () => "Enter 600–5,000 kcal, or leave it blank." },
   tdeeKnown: { opt: true, get: () => S.food.tdeeKnown, set: (v) => (S.food.tdeeKnown = v), min: 800, max: 8000, msg: () => "Enter 800–8,000 kcal, or leave it blank." },
   mP: { get: () => S.food.yourMacros.p, set: (v) => (S.food.yourMacros.p = v), min: 0, max: 1000, msg: () => S.food.yourMacros.unit === "pct" ? "Enter 0–100%." : "Enter 0–1,000 g." },
@@ -6178,10 +6211,44 @@ function renderMacroStyle() {
     else { const mm = E.macrosFromInput(0, m); note.innerHTML = mm.kcal >= 500 ? (S.food.actualOn ? `That's about <strong>${fK(mm.kcal)} kcal</strong> a day, now used as what you eat.` : `That's about <strong>${fK(mm.kcal)} kcal</strong> a day. “Simulate what I actually eat” is off, so the projection follows your plan.`) : "Enter at least 500 kcal worth of food to use it."; } }
   else if (note) note.innerHTML = "";
 }
+function liftVolNoteHtml() {
+  const em = effMove(), t = E.weeklyTraining(em);
+  if (!(t.liftSessions > 0)) return "Pick a lifting option above for volume to count.";
+  const lf = E.liftFactors(em), typFreq = 0.75, typMin = 150, src = "Effects are kept modest: volume and effort matter, with diminishing returns (Schoenfeld 2017; Pelland 2026; Robinson 2024).";
+  const typ = "a typical program (2–3 sessions a week, 10 hard sets, 2–3 reps left)";
+  if (t.custom) {
+    const gainMul = E.liftGainFreq(t.liftX || 0) * (lf.gain || 1) / typFreq;
+    return `Muscle-gain rate <strong>×${gainMul.toFixed(2)}</strong> compared with ${typ}. ${src}`;
+  }
+  const freq = t.liftSessions >= 4 ? 1 : t.liftSessions >= 2 ? 0.75 : 0.4;
+  const gainMul = freq * lf.gain / typFreq;
+  const burnMul = (t.liftMin / typMin) * (lf.burn * (lf.net || 3) / 3);
+  return `Muscle-gain rate <strong>×${gainMul.toFixed(2)}</strong> and lifting burn <strong>×${burnMul.toFixed(2)}</strong> compared with ${typ}. ${src}`;
+}
+let liftVolOpen = false;
+function resetSetsToPreset() { S.move.adv = S.move.adv || { style: "mixed", rir: "2-3" }; S.move.adv.sets = null; S.move.adv.setsOwn = false; }
+function openLiftVol(focus) { liftVolOpen = true; renderLiftVol(); fillInputs(); const box = $("#lift-vol"); if (box) box.scrollIntoView({ block: "center" }); if (focus) { const f = $('[data-f="liftSets"]'); if (f) { f.focus(); if (f.select) f.select(); } } }
+function renderLiftVol() {
+  const m = S.move, line = $("#lift-vol-line"), vol = $("#lift-vol"), note = $("#lift-adv-note"), resetW = $("#lift-vol-reset-wrap");
+  const showLine = !m.noLift && !m.plannerOn && ["min", "2-3", "4+"].includes(m.preset);
+  const own = !!(m.adv && m.adv.setsOwn);
+  if (line) {
+    line.hidden = !showLine;
+    if (showLine) {
+      const n = E.effectiveSets(m);
+      if (own) line.innerHTML = `Your own volume: ${n} hard sets per muscle a week` + (isAdv() ? ` · <button type="button" class="link-btn" data-lift-vol="change">change</button> · <button type="button" class="link-btn" data-lift-vol="reset">reset to preset</button>` : "");
+      else line.innerHTML = `About ${n} hard sets per muscle a week` + (isAdv() ? ` · <button type="button" class="link-btn" data-lift-vol="change">change</button>` : "");
+    }
+  }
+  if (vol) {
+    const open = isAdv() && !m.noLift && !m.plannerOn && (liftVolOpen || m.preset === "custom" || own);
+    vol.hidden = !open;
+  }
+  if (resetW) resetW.hidden = !(own && isAdv() && !m.noLift);
+  if (note) note.innerHTML = (isAdv() && !m.noLift && !m.plannerOn && (m.preset !== "custom")) ? liftVolNoteHtml() : "";
+}
 function renderAdv() {
   applyUiMode(); if (!isAdv()) return;
-  const lf = E.liftFactors(S.move), n = $("#lift-adv-note");
-  if (n) n.innerHTML = E.weeklyTraining(effMove()).liftSessions > 0 ? `Muscle-gain rate <strong>×${lf.gain.toFixed(2)}</strong> and lifting burn <strong>×${(lf.burn * lf.net / 3).toFixed(2)}</strong> compared with a typical program (10 hard sets, 2–3 reps left). Effects are kept modest: volume and effort matter, with diminishing returns (Schoenfeld 2017; Pelland 2026; Robinson 2024).` : "Pick 2–3 or 4+ lifting sessions above for these to count.";
   renderMacroStyle();
   const b = bfInfo(), est = $("#bf-estimate"); if (b.dexa && est) { const p0 = S.profile, scl = p0.scaleFatKg > 0 || (p0.subqFatKg > 0 && p0.viscFatKg > 0);
     est.hidden = false; est.innerHTML = `<b>${fP(b.bf)}</b><span>body fat · from your DEXA scan${p0.bfMode === "known" && p0.bf > 0 && Math.abs(p0.bf - b.bf) >= 0.1 ? `, used instead of the ${fP(p0.bf)} typed above${scl ? " and your smart-scale numbers" : ""}` : scl ? ", used instead of your smart-scale numbers" : ""}</span>`; }
@@ -7371,14 +7438,14 @@ function renderLifts() {
 }
 function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
   const m = S.move;
-  renderCardio(); renderLifts();
+  renderCardio(); renderLifts(); renderLiftVol();
   { const bx = $('[data-f="stepsN"]'); if (bx && document.activeElement !== bx && !invalid.has("stepsN")) bx.value = fmtSteps(m.steps); }
   $$("#steps-chips .chip").forEach((c) => c.setAttribute("aria-pressed", String(+c.dataset.steps === m.steps)));
   { const nl = !!m.noLift, nc = !!m.noCardio, set = (id, f) => { const e = $(id); if (e) f(e); };
     set("#opt-nolift", (e) => (e.checked = nl)); set("#opt-nocardio", (e) => (e.checked = nc));
     set("#nolift-note", (e) => (e.hidden = !nl)); set("#nocardio-note", (e) => (e.hidden = !nc));
     set("#lift-fieldset", (e) => (e.hidden = nl)); set("#cardio-wrap", (e) => (e.hidden = nc));
-    if (nl) for (const id of ["#lift-customize", "#lift-box", "#lift-min-note", "#lift-groups", "#lift-adv"]) set(id, (e) => (e.hidden = true));
+    if (nl) for (const id of ["#lift-customize", "#lift-box", "#lift-min-note", "#lift-groups", "#lift-adv", "#lift-vol", "#lift-vol-line"]) set(id, (e) => (e.hidden = true));
     $$('#planner-body [data-k="lift"]').forEach((el) => (el.disabled = nl)); $$('#planner-body [data-k="cardio"]').forEach((el) => (el.disabled = nc)); }
   $("#move-preset").hidden = m.plannerOn; $("#planner-note").hidden = !m.plannerOn; $("#planner-wrap").hidden = !m.plannerOn;
   { const ps = $("#planner-sum"); if (ps) { ps.hidden = !m.plannerOn; if (m.plannerOn) { const t = E.weeklyTraining(E.cleanMove ? E.cleanMove(m) : m), n = t.liftSessions;
@@ -10008,6 +10075,7 @@ function bind() {
       if (el.name === "units") { S.units = el.value; fillInputs(); update(); return; }
       let v = el.value; if (el.name === "goal.pace") { v = +v; delete S.goal.calcPace; delete S.goal.calcLabel; }
       setPath(el.name, v); if (el.name === "goal.gainMode") S.goal.gainSet = true;
+      if (el.name === "move.preset") { if (["min", "2-3", "4+"].includes(v)) resetSetsToPreset(); liftSig = ""; fillInputs(); }
       if (el.name === "goal.type") { S.goal.touched = true; ensureTargets(); fillInputs(); setTimeout(revealExact, 60); }
       if (el.name === "food.style") { syncMacroStyle(el.value); mealStatus = ""; fillInputs(); applyMacroGrams(); }
       if (el.name === "food.yourMacros.unit") { const m = S.food.yourMacros, src = R && R.macros && !R.blocked ? (R.autoMacros || R.macros) : null;
@@ -10086,7 +10154,9 @@ function bind() {
       m.lifts = m.preset === "min" ? [{ type: "med", effort: "hard", min: 15, days: 2 }] : m.preset === "4+" ? [{ type: "hypertrophy", effort: "moderate", min: 60, days: 4 }]
         : m.preset === "2-3" ? [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }] : Array.isArray(m.lifts) && m.lifts.length ? m.lifts : [{ type: "hypertrophy", effort: "moderate", min: 45, days: 2 }];
       if (["2-3", "4+"].includes(m.preset)) m.lifts.forEach((e) => { delete e.groups; delete e.groupW; });
-      m.preset = "custom"; liftSig = ""; fillInputs(); update(); const f = $("#lift-list select[data-lt]"); if (f) { f.focus(); f.closest(".lift-box").scrollIntoView({ block: "nearest" }); } return; }
+      m.preset = "custom"; liftSig = ""; liftVolOpen = true; fillInputs(); update(); const f = $("#lift-list select[data-lt]"); if (f) { f.focus(); f.closest(".lift-box").scrollIntoView({ block: "nearest" }); } return; }
+    if (t.dataset && t.dataset.liftVol === "change") { openLiftVol(true); return; }
+    if (t.dataset && t.dataset.liftVol === "reset") { resetSetsToPreset(); fillInputs(); update(); return; }
     if (t.dataset && t.dataset.lead) { S.goal.exactLead = t.dataset.lead; update(); return; }
     if (t.id === "g-exact-clear") { Object.assign(S.goal, { targetWeightKg: null, targetBf: null, exactW: null, exactBf: null, exactBy: null, exactLead: null, exactStretchAck: null }); invalid.delete("exactW"); invalid.delete("exactBf"); fillInputs(); update(); return; }
     if (t.dataset.stretch) {
