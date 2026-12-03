@@ -1226,6 +1226,8 @@ body.has-ask{padding-bottom:4.75rem}
 .med-q .seg{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0}
 .med-q .seg label{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;box-shadow:0 0 0 1px var(--border,#33404d);cursor:pointer;min-height:44px}
 .med-q .seg input{accent-color:var(--accent,#79b4f6);width:1.1rem;height:1.1rem}
+/* daily-1203: the selected answer fills its whole pill (was a small highlighted box around the word inside an outlined pill) */
+.med-q .seg label{padding:0}.med-q .seg span{flex:1;align-self:stretch;min-height:44px;padding:0 .9rem;border-radius:999px}
 .med-ack{margin-top:.6rem;padding:.7rem .8rem;border-radius:10px;background:rgba(240,176,112,.08);box-shadow:0 0 0 1px rgba(240,176,112,.4)}
 .health-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.9rem 0 .4rem}
 .health-actions .lab-upload{flex:1 1 280px;min-width:0}.health-actions .lu-row{margin:0}
