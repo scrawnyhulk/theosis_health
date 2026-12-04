@@ -2261,6 +2261,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                 <div id="lift-list"></div>
                 <button type="button" class="link-btn" id="lift-add">+ Add another kind of lifting</button>
                 <p class="hint" id="lift-sum"></p>
+                <p class="hint" id="lift-own-line" hidden></p>
                 <p class="hint">Burn uses 2011 Compendium values, counting only what's above your resting burn. Afterburn (EPOC) after lifting adds roughly 5–15% of a session's burn, a few dozen kcal at most, so it's left out. Muscle gain follows how often and how hard you train each muscle: about 2 or more solid sessions a week reach the full rate for your level.</p>
               </div>
               <div class="adv-only lift-vol" id="lift-vol" hidden>
@@ -2487,7 +2488,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
           </details>
           <details class="card proj-more" id="proj-more-tips"><summary><b>Tips and what to expect</b></summary>
             <div class="card expect" id="expect" aria-live="polite" hidden></div>
-            <div id="cta" class="cta"></div>
           </details>
           <div class="card" id="ai-card">
             <p class="eyebrow card-eyebrow">Optional · AI illustration</p>
@@ -2578,7 +2578,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
         <p><strong>Daily burn.</strong> Resting burn is estimated for you: Mifflin-St Jeor from height, weight, age and sex, or Katch-McArdle (which also uses lean mass) when body fat is measured (typed, a smart scale, or a Navy tape measurement). A measured resting burn or total daily burn, if you enter one, is the number we use. Then ×1.2 for sedentary daily living and digestion, then added activity on top. Steps above ~3,000 a day at about 0.5 kcal per kg per km (ACSM walking equation; stride ≈ 0.41 × height). Lifting at ~3 net METs and cardio at ~5 net METs (Ainsworth 2011 Compendium). Burn is recalculated every day as your weight and lean mass change.</p>
         <p><strong>Metabolic adaptation.</strong> When you eat less, expenditure falls by more than tissue loss explains (adaptive thermogenesis; Rosenbaum &amp; Leibel 2010; Fothergill 2016). The size is an <strong>assumption we chose, not a published constant</strong>: burn drops by about <strong>14% of the cut in intake</strong> from your starting maintenance, building over about two weeks. The papers report the direction and rough size (holding a 10% lower weight lowered 24-hour expenditure about 20–25%, which is 10–15% below what tissue change explains; in the Biggest Loser follow-up the extra slowing was about 500 kcal a day at 6 years, with large differences between people), but not this coefficient. For a typical 500–700 kcal cut that's 70–100 kcal a day, roughly a 3–5% slowdown. If a fixed intake asks for more than your fat can supply, the body conserves harder (Keys 1950; Dulloo &amp; Jacquet 1998; we did not read these two in full): extra adaptation covers the gap up to <strong>25% of burn</strong>, and only the remainder comes from lean tissue. Recommended plans set each week's intake from this adapted burn, and adaptation stays in place while you hold a lower weight.</p>
         <p><strong>Where losses come from.</strong> Inside the ceiling, the share of weight lost as lean tissue has two parts. The first follows the fat-dependent curve (Forbes 2000) (leaner people lose more lean); resistance training (to ~0 with 4+ sessions a week) and adequate protein shrink it. The second is a <strong>structural share</strong> in larger bodies that training can't protect: the non-fat part of adipose tissue, skin, and load-bearing muscle. It rises from 0 at 18% body fat (men) / 28% (women) to 12% of weight lost at 38% / 48%, ×1.15 from age 60. Together, larger adults who lift lose about <strong>10–18% of weight as lean</strong>, and about 20–25% without lifting (Villareal 2017; Weinheimer 2010). Energy beyond the ceiling that adaptation doesn't cover comes from lean tissue at ~1,800 kcal/kg. Gains: lean tissue costs ~2,500 kcal/kg including synthesis, up to the training-specific monthly rate (see Goal, Advanced). Any extra energy is stored as fat.</p>
-        <p><strong>Safety limits.</strong> Recommended intake never drops below 1,200 kcal (women) or 1,500 kcal (men) a day (NHLBI 1998). Body fat can't go below essential fat (5% men, 12% women), and results under 8% (men) or 18% (women) are flagged. Projections of a fixed intake (what you eat, or PSMF) <strong>stop</strong> when body fat reaches 8% / 18%, BMI drops below 18.5, or lean mass falls below 80% of where you started, and say why; they never extrapolate past those points. Week-one pace above 1.5% of body weight a week is flagged. Pregnancy and eating-disorder history change the plan or prompt a consult.</p>
+        <p><strong>Safety limits.</strong> Recommended intake never drops below 1,200 kcal (women) or 1,500 kcal (men) a day (NHLBI 1998). Body fat can't go below essential fat (5% men, 12% women), and results under 8% (men) or 18% (women) are flagged. Projections of a fixed intake (what you eat, or PSMF) <strong>stop</strong> when body fat reaches 8% / 18%, BMI drops below 18.5, or lean mass falls below 80% of where you started, and say why; they never extrapolate past those points. Week-one pace above 1.5% of body weight a week is flagged. Pregnancy and eating-disorder history change the plan. Something here is worth discussing with your own clinician.</p>
         <p><strong>Health context (optional).</strong> HbA1c bands follow ADA/NIDDK: under 5.7% is below the prediabetes range, 5.7–6.4% prediabetes, 6.5% or more the diabetes range, which needs clinical confirmation. Waist-to-height bands follow NICE NG246: 0.4–0.49 healthy, 0.5–0.59 increased and 0.6 or more high central adiposity, applied only below BMI 35. Type 2 diabetes remission is a clinical outcome, not a promised weight-loss result: HbA1c below 6.5% for at least three months without glucose-lowering medication (Riddle 2021). This tool doesn't forecast A1c, liver fat or remission. If you take glucose-lowering medication, or aren't sure, a medication card appears whenever the plan is a real deficit (250 kcal or more) or low-carb.</p>
         <p><strong>PSMF.</strong> A protein-sparing modified fast is a short-term, clinician-supervised very-low-calorie diet. Protein is at least 1 g per lb (2.2 g/kg) of body weight; with high body fat (BMI 30+, or body fat above 30% for men / 40% for women) it's 1 g per lb of your goal weight or ideal body weight (Devine), your pick, with about 30 g carbohydrate and 15 g fat (Bistrian 1978; Chang &amp; Kashyap 2014). It's suggested only as a gentle note when what you eat is 1,000 kcal or less (for a food log, after you tap Done adding foods), usually reserved for BMI 30+ (27+ with weight-related conditions), and projected with the same stop rules.</p>
         <p><strong>Protein.</strong> 1 g per lb (2.2 g per kg) for anyone who lifts or is gaining. In one meta-analysis (Morton 2018) the extra muscle from more protein leveled off at about 1.6 g/kg a day on average, with the upper confidence limit near 2.2 g/kg, so 2.2 covers nearly everyone (Morton 2018; Jäger 2017). Lean lifters in a deficit may do better higher still: 2.3–3.1 g per kg of lean mass (Helms, Zinn et al. 2014; Helms, Aragon et al. 2014). Spreading it over 3–4 or more meals of about 0.4 g/kg each is a sensible pattern (Schoenfeld &amp; Aragon 2018). Intakes well above this (3.4–4.4 g/kg) were safe and did not add fat in short trials in trained lifters (Antonio 2014, 2015, 2016), but they aren't needed for muscle. Without lifting: 2.2 for maximal fat loss, 2.0 for other fat loss and recomposition, 1.6 for maintenance. With high body fat (BMI 30 or more, or body fat above 30% for men or 40% for women), protein is based on 1 g per lb of <em>your goal weight</em> or of your <em>ideal body weight</em> (Devine), whichever you choose, never on total weight. Otherwise, above ~25% (men) or ~32% (women) body fat it uses your lean mass at a healthy body fat (18% men, 28% women). PSMF keeps its own rule. Fat is about 25–30% of calories (at least 0.5 g/kg of the reference weight), and carbs fill the rest.</p>
@@ -2974,6 +2974,69 @@ function weeklyTraining(move) {
   const s = move.preset === "4+" ? 4.5 : move.preset === "2-3" ? 2.5 : 0;
   return { liftSessions: s, liftMin: s * 60, cardioMin: cw.min };
 }
+
+/* lift-1204: one lifting model. Quick picks (Minimalist / 2–3 / 4+ and the style chips) stay on the preset formula,
+   so live results do not move. Opening Customize only shows those rows. Once the person edits a row (move.liftOwn),
+   the edited rows are read with the custom-row formula and scaled so that the untouched seed equals the quick pick:
+   result = preset(base) * custom(current rows) / custom(seed rows). Legacy saves whose preset is already "custom"
+   (the Custom radio) keep the old custom-row formula. */
+function liftQuickPick(p) { return p === "min" || p === "2-3" || p === "4+"; }
+function liftAnchored(move) { return !!(move && move.liftOwn && liftQuickPick(move.liftBase) && !move.plannerOn); }
+function liftSeedRows(base, style) {
+  if (base === "min") return MIN_PRESET.map((e) => ({ ...e }));
+  const seedT = ({ strength: "strength", circuit: "circuit", hypertrophy: "hypertrophy" })[style] || "hypertrophy";
+  return [{ type: seedT, effort: "moderate", min: 60, days: base === "4+" ? 4.5 : 2.5 }];
+}
+function liftShadow(move, patch) {
+  const m = Object.assign({}, move, patch, { liftOwn: false });
+  if (move && move.adv) m.adv = Object.assign({}, move.adv);
+  return m;
+}
+function liftRatio(cur, seed) {
+  if (!(seed > 1e-9)) return cur > 1e-9 ? 1 : 0;
+  return cur / seed;
+}
+function liftBurnUnitRaw(move) {
+  const t = weeklyTraining(move), lf = liftFactors(move);
+  return t.custom ? (t.liftNetMin || 0) / 60 : (t.liftMin || 0) / 60 * lf.net * lf.burn;
+}
+function liftBurnUnit(move) {
+  if (!liftAnchored(move)) return liftBurnUnitRaw(move);
+  const base = move.liftBase, style = (move.adv || {}).style;
+  const presetU = liftBurnUnitRaw(liftShadow(move, { preset: base }));
+  const seedU = liftBurnUnitRaw(liftShadow(move, { preset: "custom", lifts: liftSeedRows(base, style) }));
+  const curU = liftBurnUnitRaw(liftShadow(move, { preset: "custom" }));
+  return presetU * liftRatio(curU, seedU);
+}
+function liftMuscleUnitRaw(move, sex) {
+  const t = weeklyTraining(move);
+  if (!(t.liftSessions > 0)) return 0;
+  const mr = muscleRegions(move, sex);
+  const freq = t.custom ? (mr && mr.custom ? 1 : liftGainFreq(t.liftX)) : t.liftSessions >= 4 ? 1 : t.liftSessions >= 2 ? 0.75 : 0.4;
+  return freq * liftFactors(move).gain * (mr ? mr.factor : 1);
+}
+function liftMuscleUnit(move, sex) {
+  if (!liftAnchored(move)) return liftMuscleUnitRaw(move, sex);
+  const base = move.liftBase, style = (move.adv || {}).style;
+  const presetU = liftMuscleUnitRaw(liftShadow(move, { preset: base }), sex);
+  const seedU = liftMuscleUnitRaw(liftShadow(move, { preset: "custom", lifts: liftSeedRows(base, style) }), sex);
+  const curU = liftMuscleUnitRaw(liftShadow(move, { preset: "custom" }), sex);
+  return presetU * liftRatio(curU, seedU);
+}
+function liftRetentionRaw(move) {
+  const t = weeklyTraining(move);
+  return t.custom ? liftRetention(t.liftXr) : t.liftSessions >= 4 ? 0 : t.liftSessions >= 2 ? 0.25 : 0.6;
+}
+function liftRetentionUnit(move) {
+  if (!liftAnchored(move)) return liftRetentionRaw(move);
+  const base = move.liftBase, style = (move.adv || {}).style;
+  const presetU = liftRetentionRaw(liftShadow(move, { preset: base }));
+  const seedU = liftRetentionRaw(liftShadow(move, { preset: "custom", lifts: liftSeedRows(base, style) }));
+  const curU = liftRetentionRaw(liftShadow(move, { preset: "custom" }));
+  if (!(seedU > 1e-9)) return presetU;
+  return presetU * (curU / seedU);
+}
+
 let HALL_PA = true; const TEF_BETA = 0.1;
 function activity(p, move, fatKg, leanKg, eq) {
   const w = fatKg + leanKg;
@@ -2987,7 +3050,7 @@ function activity(p, move, fatKg, leanKg, eq) {
   const stride = p.heightCm * (p.sex === "m" ? 0.415 : 0.413) / 100;  // metres per step
   const steps = Math.max(0, (move.steps || 0) - 3000) * stride / 1000 * 0.5 * w; // net walking ~0.5 kcal/kg/km above the ~3,000 steps in "sedentary"
   const t = weeklyTraining(move), lf = liftFactors(move);
-  const lift = t.custom ? t.liftNetMin / 60 * w / 7 : t.liftMin / 60 * lf.net * lf.burn * w / 7;          // net ~3 METs while lifting incl. rests (style / volume in Advanced)
+  const lift = liftBurnUnit(move) * w / 7;          // net ~3 METs while lifting incl. rests (style / volume in Advanced); lift-1204 anchors edited Customize rows to the quick pick
   let cardio;
   if (move.plannerOn && Array.isArray(move.planner)) { const cw = cardioWeek(move, p, w); cardio = t.cardioMin / 60 * cw.avgNet * w / 7; }   // planner minutes at your cardio mix
   else cardio = cardioWeek(move, p, w).kcalWeek / 7;
@@ -3149,7 +3212,7 @@ function muscleRows(move) {
   move = applyOptOuts(move);
   if (!move) return null;
   if (move.plannerOn) { const t = weeklyTraining(move); return t.liftSessions > 0 ? [{ days: t.liftSessions, x: 1, w: toW(MUSCLE_KEYS) }] : null; }
-  if (move.preset === "custom" && Array.isArray(move.lifts)) {
+  if ((move.preset === "custom" || (move.liftOwn && liftQuickPick(move.liftBase))) && Array.isArray(move.lifts)) {
     const r = move.lifts.map((e) => { const type = LIFT_TYPES[e.type] ? e.type : "hypertrophy", T = LIFT_TYPES[type], days = Math.max(0, Math.min(14, +e.days || 0)), min = Math.max(0, +e.min || 0);
       return { days, x: T.q * (LIFT_EFFORT[e.effort] || 1) * Math.min(1.1, Math.pow(min / T.ref, 0.35)), w: rowWeights(e), wSum: rowSetWeights(e), custom: true, setsW: e.setsW && typeof e.setsW === "object" ? e.setsW : null }; }).filter((e) => e.days > 0 && e.x > 0);   // v7.6.83: set counts come from weeklySets(); xMul (log volume) still feeds burn / retention
     return r.length ? r : null; }
@@ -3252,11 +3315,11 @@ function leanPotentialPerDay(p, move, day, proteinLevel, L, mode) {
   else if (status === "intermediate" && day > 730) status = "advanced";
   const base = GAIN_RATE[p.sex][status] / 30.44;
   const mr = muscleRegions(move, p.sex);   // v7.6.83: custom rows / the log: weekly sets per muscle set the rate (mr.factor); presets: frequency steps x coverage
-  const freq = t.custom ? (mr && mr.custom ? 1 : liftGainFreq(t.liftX)) : t.liftSessions >= 4 ? 1 : t.liftSessions >= 2 ? 0.75 : 0.4;
+  const liftMus = liftMuscleUnit(move, p.sex);   // lift-1204: preset product, or anchored custom-row ratio
   const age = p.age >= 60 ? 0.7 : p.age >= 40 ? 0.85 : 1;
   const prot = proteinLevel === "low" ? 0.5 : proteinLevel === "moderate" ? 0.8 : 1;
   const path = gainPathSpec(mode);
-  return base * freq * age * prot * ffmiTaper(p, L) * liftFactors(move).gain * (mr ? mr.factor : 1) * (path ? path.rate : 1);   // v5: style / weekly sets / proximity to failure (Advanced; 1 otherwise)
+  return base * liftMus * age * prot * ffmiTaper(p, L) * (path ? path.rate : 1);   // v5: style / weekly sets / proximity to failure (Advanced; 1 otherwise)
 }
 
 // ---------- one day of tissue change ----------
@@ -3304,7 +3367,7 @@ function dayChange(E, F, ctx, L) {
 }
 function lossFactor(move, proteinLevel) {
   const t = weeklyTraining(move);
-  let rt = t.custom ? liftRetention(t.liftXr) : t.liftSessions >= 4 ? 0 : t.liftSessions >= 2 ? 0.25 : 0.6;
+  let rt = liftRetentionUnit(move);
   const pm = proteinLevel === "low" ? 2.0 : proteinLevel === "moderate" ? 1.4 : 1;
   if (rt === 0 && pm > 1) rt = 0.1;
   return rt * pm;
@@ -3740,7 +3803,7 @@ function warningsFor(R) {
   R.medCard = R.health.medCheck && (d0 >= 250 || lowCarb);
   if (R.health.medCheck && (h.meds === "yes" || h.meds === "unsure" || h.glucoseMeds)) W.push({ t: "info", kind: "meds-ack", consult: true, m: "You told us you take " + (h.meds === "unsure" ? "(or aren't sure whether you take) " : "") + "medication for blood pressure or blood sugar. Lowering calories is often what helps in situations like yours, but with these medicines it has to be done more carefully, because doses may need to change as weight comes down. Talk with your prescriber before and during your plan. This tool is education only and can't adjust any medicine." });
   if (R.medCard) W.push({ t: "danger", consult: true, kind: "meds", m: "Check medications first. Reducing calories or carbohydrate can change medication needs. Insulin and some diabetes tablets can cause low glucose; fasting or very-low-carbohydrate intake can also be risky with SGLT2 medicines. Review glucose-lowering medication and monitoring with your clinician before you start. Never stop or adjust medication based on this simulator." });
-  if (h.edHistory) W.push({ t: "warn", consult: true, m: "With a history of disordered eating, structured dieting is best done with your care team. A consult can help set this up safely." });
+  if (h.edHistory) W.push({ t: "warn", consult: true, m: "With a history of disordered eating, structured dieting is best done with your care team. Something here is worth discussing with your own clinician." });
   if (R.feas.status === "tooFast" && !R.actual) W.push({ t: "warn", m: `${R.feas.requested} weeks isn't possible without losing muscle. The fastest route designed to limit muscle loss takes about ${(R.feas.fastestDays / 7).toFixed(1)} weeks, so that's what's shown.` });
   if (R.dir === "gain" && R.feas.fastGain) W.push({ t: "warn", kind: "fastgain-target", m: FAST_GAIN_NOTE(R.feas.impliedSurplus, R.feas.requested || R.inp.goal.weeks) });
   if (R.feas.status === "unreachable") W.push({ t: "warn", consult: true, m: "This target isn't reachable within 5 years at these settings. Add lifting, adjust activity, or choose a closer target." });
@@ -3869,7 +3932,7 @@ const cancerRanges = (kg) => ({ kcalLo: Math.round(kg * 25 / 5) * 5, kcalHi: Mat
 const api = { nextStepsFor, cancerRanges, cancerRec, lactInfo, lactKcal, cancerOn, holdsGoal, floorOf, OVER_BUFFER_KCAL, LEAN_LOSS_CONSERVATIVE, overFuel, LIVER_GLY_G, LIVER_GLY_KCAL, LB, K_LB, K_KG, RHO_F, TAU, K_UNC, RHO_L_LOSS, RHO_L_GAIN, FLOOR, ESSENTIAL, VERY_LEAN, GAIN_RATE, GAIN_PATH, GOALS,
   band, compareGain, BAND_SCALE, refit, params: () => ({ HALL_PA, TEF_BETA, BAND_SCALE, ADAPT_CAP: 0.25 }),
   navyBf, bmiBf, analyze, healthSummary, a1cStatus, diabetesStatus, a1cRefHtml, A1C_REF_TEXT, psmfPlan, psmfFor, bulkSurplus, fastGainSurplus, FAST_GAIN_NOTE, BULK_SURPLUS, idealBodyWeight, structuralShare, AT_BETA, AT_TAU, BMI_STOP, LEAN_STOP, bmr, activity, multiplierLabel, referenceWeight, proteinTarget, proteinPlan, highBodyFat, surplusFor, deficitFor, planBands, GAIN_KCAL, holdRatio, ffmiTaper, CARDIO, cardioNetMet, cardioWeek, cardioEntries, LIFT_STYLE, liftFactors, lossFactor, LIFT_TYPES, LIFT_EFFORT, MIN_PRESET, PRESET_SETS, impliedSets, setsOwn, effectiveSets, setsVolumeFactor, applyOptOuts, liftRows, liftRowNet, liftCustom, liftGainFreq, liftRetention, calibrate, macrosFromInput, macros, leanPotentialPerDay,
-  simulate, project, MUSCLES, MUSCLE_KEYS, MUSCLE_UPPER, MUSCLE_NAT, MUSCLE_SPILL, PRESET_GROUPS, weeklySets, setsDose, PRESET_LABEL, defaultGroups, muscleRows, muscleRegions, EXERCISES, matchExercise, inferGroups, rowWeights, goalProblems, goalDirection, weeklyTraining, essentialFatKg };
+  simulate, project, MUSCLES, MUSCLE_KEYS, MUSCLE_UPPER, MUSCLE_NAT, MUSCLE_SPILL, PRESET_GROUPS, weeklySets, setsDose, PRESET_LABEL, defaultGroups, muscleRows, muscleRegions, EXERCISES, matchExercise, inferGroups, rowWeights, goalProblems, goalDirection, weeklyTraining, essentialFatKg, liftSeedRows, liftQuickPick };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 root.BodyEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -5764,8 +5827,6 @@ const E = window.BodyEngine, FIG = window.BodyFigure, LB = E.LB;
 const PCLEAN = !/[?&]clean=0(?:&|$)/.test(location.search), NOFIG = !/[?&]nofig=0(?:&|$)/.test(location.search);
 document.documentElement.classList.toggle("pc-clean", PCLEAN); document.documentElement.classList.toggle("nofig", NOFIG);
 const CONFIG = {
-  CONSULT_URL: "https://theosishealth.com/contact/",   // contact page on theosishealth.com
-  CONSULT_PHONE: "765.487.0777",
   PREVIEW_ENDPOINT: "/.netlify/functions/preview",   // v7.6.18 beta: single "See it on your photo" illustration (preview.js, same GEMINI_API_KEY)
   AI_ENDPOINT: "/.netlify/functions/ai",                  // v7.6.14: ONE Netlify Function holds GEMINI_API_KEY (see AI-SETUP.md). The AI features hide themselves when it isn't deployed or has no key.
   AI_EXPLAIN_PLAN: true,                                 // v7.6.14: the single switch for the "Explain my plan" section of the print-to-PDF recap. Set false to remove it completely.
@@ -5814,7 +5875,7 @@ const defaults = () => ({
   goal: { type: "steady", targetBf: null, targetWeightKg: null, deadline: null, window: 12, pace: 0.6, touched: false, gainMode: "lean", gainTargetKg: null, bfCeiling: null, exactW: null, exactBf: null, exactBy: null, exactLead: null, exactStretchAck: null,
     strength: { lifts: ["squat", "bench", "deadlift"], log: [] } },   // strength-goal-1123: lifts to track and dated best sets ({ key, date, wKg, reps }); arrays so merge() keeps them
   move: { steps: 7500, preset: "none", noLift: false, noCardio: false, presetBefore: null, cardioMin: 0, cardio: [{ type: "cycling", effort: "moderate", by: "effort" }], experience: "beginner", plannerOn: false, planner: DAYS.map(() => ({ lift: 0, cardio: 0 })), adv: { style: "mixed", sets: null, setsOwn: false, rir: "2-3" },
-    lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {} },
+    lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {}, liftOwn: false, liftBase: null, liftPanel: false },
   food: { proteinRef: "goal", actualOn: false, actualKcal: null, actualProtein: "moderate", actualProteinG: null, actualCarbsG: null, actualFatG: null, actualProteinEst: true, style: "balanced", dietBreakEvery: 0, bmrEq: "mifflin", psmf: false, mealDay: "everyday", favBase: "everyday", mealDiet: "balanced", mealPattern: "all", mealSrc: "rec", mealUsed: null, mealMacros: null, log: [], logUsed: false, logDone: false, psmfNoteOff: null, avgUsed: null,
     rmr: null, tdeeKnown: null, burnKind: null, refeedDays: 0, yourMacros: { on: false, unit: "pct", p: 30, c: 40, f: 30 } },
   // foodlog-dash-1123: listed here so they survive a reload. merge() only keeps keys that exist in defaults, so weekly weigh-ins, the lab log,
@@ -6231,6 +6292,34 @@ function liftVolNoteHtml() {
 }
 let liftVolOpen = false;
 function resetSetsToPreset() { S.move.adv = S.move.adv || { style: "mixed", rir: "2-3" }; S.move.adv.sets = null; S.move.adv.setsOwn = false; }
+function liftHasCustom() { const m = S.move; return !!(m.liftOwn || m.preset === "custom"); }
+function markLiftOwn() {
+  const m = S.move;
+  if (m.preset === "custom") { m.liftPanel = true; return; }   // legacy Custom radio keeps the custom-row formula
+  if (E.liftQuickPick(m.preset)) m.liftBase = m.preset;
+  else if (!E.liftQuickPick(m.liftBase)) return;
+  m.liftOwn = true; m.liftPanel = true;
+}
+function resetLiftOwn() {
+  const m = S.move, base = E.liftQuickPick(m.liftBase) ? m.liftBase : (E.liftQuickPick(m.preset) ? m.preset : "2-3");
+  m.preset = base; m.liftBase = base; m.liftOwn = false; m.liftPanel = false;
+  m.lifts = E.liftSeedRows(base, (m.adv || {}).style);
+  liftSig = "";
+}
+function liftAsk(msg, yes, no) {
+  return new Promise((res) => {
+    if (!document.getElementById("th-ask-css")) { const st = document.createElement("style"); st.id = "th-ask-css"; st.textContent = ".th-ask{max-width:min(520px,calc(100vw - 32px));border:1px solid rgba(120,170,255,.35);border-radius:18px;padding:26px 24px 20px;background:#141b26;color:#eef3fa}.th-ask::backdrop{background:rgba(5,8,14,.6)}.th-ask .th-ask-brand{margin:0 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#9fb8dc}.th-ask .th-ask-msg{margin:0 0 22px;font-size:1.15rem;line-height:1.4}.th-ask .th-ask-btns{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}"; document.head.appendChild(st); }
+    const d = document.createElement("dialog"); d.className = "th-ask"; d.id = "lift-ask"; d.setAttribute("role", "alertdialog");
+    d.innerHTML = `<p class="th-ask-brand">Theosis Health</p><p class="th-ask-msg"></p><div class="th-ask-btns"><button type="button" class="btn btn-ghost" data-lift-ask="no"></button><button type="button" class="btn btn-primary" data-lift-ask="yes"></button></div>`;
+    d.querySelector(".th-ask-msg").textContent = msg;
+    d.querySelector('[data-lift-ask="yes"]').textContent = yes;
+    d.querySelector('[data-lift-ask="no"]').textContent = no;
+    let done = false; const end = (v) => { if (done) return; done = true; try { d.close(); } catch (e) {} d.remove(); res(v); };
+    d.addEventListener("click", (e) => { const b = e.target.closest("[data-lift-ask]"); if (b) end(b.dataset.liftAsk === "yes"); });
+    d.addEventListener("cancel", (e) => { e.preventDefault(); end(false); });
+    document.body.appendChild(d); try { d.showModal(); } catch (e) { d.setAttribute("open", ""); }
+  });
+}
 function openLiftVol(focus) { liftVolOpen = true; renderLiftVol(); fillInputs(); const box = $("#lift-vol"); if (box) box.scrollIntoView({ block: "center" }); if (focus) { const f = $('[data-f="liftSets"]'); if (f) { f.focus(); if (f.select) f.select(); } } }
 function renderLiftVol() {
   const m = S.move, line = $("#lift-vol-line"), vol = $("#lift-vol"), note = $("#lift-adv-note"), resetW = $("#lift-vol-reset-wrap");
@@ -7421,8 +7510,8 @@ function liftRowHtml(e, i) {
 }
 function renderLifts() {
   const m = S.move, box = $("#lift-box"); if (!box) return;
-  const custom = m.preset === "custom" && !m.plannerOn;
-  box.hidden = !custom; $("#lift-min-note").hidden = m.preset !== "min" || m.plannerOn;
+  const custom = (m.preset === "custom" || !!m.liftPanel || !!m.liftOwn) && !m.plannerOn;
+  box.hidden = !custom; $("#lift-min-note").hidden = m.preset !== "min" || m.plannerOn || custom;
   $("#lift-custom-opt").hidden = false;   // v6.2: Custom in both modes
   { const cb = $("#lift-customize"); if (cb) cb.hidden = custom || m.plannerOn; }
   const la = $("#lift-adv"); if (la) la.classList.toggle("lift-off", m.preset === "custom" || m.preset === "min");
@@ -7444,7 +7533,19 @@ function renderLifts() {
     const n = $(`[data-lnote="${i}"]`); if (n) n.textContent = `${T.desc} · ≈ ${fK(kcal)} kcal a week`; });
   $("#lift-add").hidden = L.length >= 5;
   const fromLog = (() => { try { return !!(window.LiftLog && window.LiftLog.active && window.LiftLog.active()); } catch (e) { return false; } })();   // daily-1129: log on = describe the log, not the paused rows
-  const t = E.weeklyTraining(fromLog ? modeMove(m) : m), gp = E.liftGainFreq(t.liftX || 0), base = E.liftGainFreq(4);
+  const sumMove = (!fromLog && m.liftOwn && m.preset !== "custom") ? { ...m, preset: "custom", liftOwn: false } : (fromLog ? modeMove(m) : m);
+  const t = E.weeklyTraining(sumMove), gp = E.liftGainFreq(t.liftX || 0), base = E.liftGainFreq(4);
+  const ownLine = $("#lift-own-line");
+  if (ownLine) {
+    const showOwn = !!m.liftOwn && E.liftQuickPick(m.liftBase);
+    ownLine.hidden = !showOwn;
+    if (showOwn) ownLine.innerHTML = `Your own lifting details are saved on this device. <button type="button" class="link-btn" data-lift-own="reset">Reset to preset</button>`;
+  }
+  if (!fromLog && !m.liftOwn && m.preset !== "custom" && E.liftQuickPick(m.preset)) {
+    const label = m.preset === "min" ? "2 minimalist sessions" : m.preset === "4+" ? "4+ sessions" : "2–3 sessions";
+    $("#lift-sum").innerHTML = `These rows match your quick pick: ${label} a week. The projection stays on that quick pick until you change a row.`;
+    return;
+  }
   $("#lift-sum").innerHTML = t.liftSessions > 0 ? `${fromLog ? `From your lifting log: about ${(Math.round(t.liftSessions * 10) / 10).toFixed(1)} sessions` : `${t.liftSessions} session${t.liftSessions === 1 ? "" : "s"}`} and ${Math.round(t.liftMin)} minutes a week. Muscle-gain rate about <strong>${Math.round(gp / base * 100)}%</strong> of a full 4-session program; ${t.liftXr >= 4 ? "full" : t.liftXr >= 2 ? "strong" : t.liftXr >= 1 ? "partial" : "little"} protection of muscle in a deficit.` : "Add minutes and days to count your lifting.";
 }
 function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
@@ -8581,8 +8682,8 @@ function bfCards(LI) {
   <div class="sp-eq"><span>${fK(base)} <small>kcal base</small></span> <b>+</b> <span class="sp-add">${fK(LI.k)} <small>kcal breastfeeding</small></span> <b>=</b> <span class="sp-tot">${fK(Math.round(r0.tdee / 10) * 10)} <small>kcal/day</small></span></div>
   <p class="hint">${esc(LI.src)} The published increments are “net”: they assume a slow weight loss of about 0.64 kg (1.4 lb) a month in months 0–6, so this is a planning estimate, not a promise that weight stays flat. Your own weight trend is the better check. The calorie floor is raised by the same increment. <small class="sp-src">NAM 2023</small></p>
   ${LI.clinician.length ? `<div class="sp-note"><b>Worth raising with your clinician</b><ul>${LI.clinician.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
-  <div class="sp-note"><b>Breastfeeding usually needs about 400 more calories a day</b> than before pregnancy, while months and feeding style change this. This is an estimate. If you're losing weight quickly, feel weak, or your milk supply drops, talk to your clinician or a lactation consultant.</div>
-  <div class="sp-note"><b>Check in on these</b><ul><li><b>Low milk supply:</b> if your supply drops, a lactation consultant can look at feeding and other causes with you.</li><li><b>Your baby's weight:</b> talk to your baby's clinician if your baby isn't gaining as expected.</li><li><b>Low BMI:</b> if your BMI is under 18.5, ask your clinician before cutting calories.</li><li><b>Mood after birth:</b> feeling very sad, anxious or hopeless is common and treatable. Mention it to your clinician, especially if it lasts more than two weeks. If you have thoughts of harming yourself, call or text 988 (US) now.</li></ul></div>
+  <div class="sp-note"><b>Breastfeeding usually needs about 400 more calories a day</b> than before pregnancy, while months and feeding style change this. This is an estimate. If you're losing weight quickly, feel weak, or your milk supply drops, talk to your clinician or a lactation specialist.</div>
+  <div class="sp-note"><b>Check in on these</b><ul><li><b>Low milk supply:</b> if your supply drops, a lactation specialist can look at feeding and other causes with you.</li><li><b>Your baby's weight:</b> talk to your baby's clinician if your baby isn't gaining as expected.</li><li><b>Low BMI:</b> if your BMI is under 18.5, ask your clinician before cutting calories.</li><li><b>Mood after birth:</b> feeling very sad, anxious or hopeless is common and treatable. Mention it to your clinician, especially if it lasts more than two weeks. If you have thoughts of harming yourself, call or text 988 (US) now.</li></ul></div>
   <div class="sp-flags" role="note"><b>Get help now:</b> ${esc(EMERGENCY_LINE)}</div>
   <h3 class="sp-h3">Example breastfeeding-suitable day <span class="sp-ex">example, not computed</span></h3>
   <p class="hint">About ${fK(tgt)} kcal, scaled to your estimated needs. Calories are rounded examples; adjust portions. Nutrient amounts are not calculated here.</p>
@@ -8814,12 +8915,9 @@ function renderHero() {
 }
 function renderProjection() {
   if (!R || R.blocked) { $("#proj-hero").innerHTML = `<p class="blocked">${(R && R.blocked ? R.blocked : ["Complete the earlier steps."]).map(esc).join("<br>")}</p><button type="button" class="btn btn-ghost mt1" data-goto="2" data-replan="1">Go to Goal</button>`;
-    ["#cta", "#chart-wrap", "#table", "#next-steps", "#recap", "#ai-body", "#proj-chips"].forEach((s) => ($(s).innerHTML = "")); $("#health-ctx").hidden = true; { const sc = $("#strength-card"); if (sc) sc.hidden = true; } return; }
+    ["#chart-wrap", "#table", "#next-steps", "#recap", "#ai-body", "#proj-chips"].forEach((s) => ($(s).innerHTML = "")); $("#health-ctx").hidden = true; { const sc = $("#strength-card"); if (sc) sc.hidden = true; } return; }
   renderHero(); renderStrengthCard();
   renderRegional(); renderPftCard(); renderStory(); renderBulkCmp(); renderExpect(); renderWeekly(); renderExpert(); renderHealthCtx(); renderProjChips();
-  const cta = $("#cta"); cta.classList.toggle("hot", R.consult);
-  cta.innerHTML = `<p><b>${R.consult ? "Your plan raised a flag worth a conversation" : "Want help putting this into practice?"}</b>${R.consult ? "Something in your numbers or health check is better handled with a clinician. A consult can make this plan safe for you." : "Book a consult to turn this projection into a supervised, personalized plan."}</p>
-  <a class="btn ${R.consult ? "btn-primary" : "btn-ghost"}" href="${CONFIG.CONSULT_URL}" target="_blank" rel="noopener">Book a consult<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
   $("#chart-wrap").innerHTML = chartSvg();
   $("#tl-note").textContent = S.food.psmf ? "PSMF (clinician-guided)" : S.food.actualOn ? "Your actual intake" : "Your plan's calories";
   $("#table").innerHTML = tableHtml();
@@ -10062,9 +10160,9 @@ function bind() {
     else if (el.id === "sd-name") sd.name = el.value;
     else if (el.id === "fs-count") fsDetailUpdate();
     else if (el.matches("input[data-lsr]")) { const e = S.move.lifts[+el.dataset.lsr]; if (e) { const n = parseNum(el.value); if (n > 0 && n < 10000) e[el.dataset.k] = n; else delete e[el.dataset.k]; save(); } }
-    else if (el.matches("input[data-lx]")) { const e = S.move.lifts[+el.dataset.lx]; if (e) { e.ex = el.value.slice(0, 120); update(); } }
+    else if (el.matches("input[data-lx]")) { const e = S.move.lifts[+el.dataset.lx]; if (e) { e.ex = el.value.slice(0, 120); markLiftOwn(); update(); } }
     else if (el.matches("input[data-lm], input[data-ld]")) { const i = +(el.dataset.lm ?? el.dataset.ld), e = S.move.lifts[i], n = parseNum(el.value), k = el.dataset.lm != null ? "min" : "days", mx = k === "min" ? 240 : 14;
-      if (e) { e[k] = n > 0 ? Math.min(mx, Math.round(n)) : 0; update(); } }
+      if (e) { const next = n > 0 ? Math.min(mx, k === "days" ? Math.round(n * 2) / 2 : Math.round(n)) : 0; if (+e[k] !== next) { e[k] = next; markLiftOwn(); } update(); } }
     else if (el.matches("#planner-body input[data-pl]")) { const n = parseNum(el.value); S.move.planner[+el.dataset.pl].cardio = n > 0 && n <= 300 ? n : 0; update(); }
   });
   { let raf = 0; const fit = () => { if (!mbarOpen || raf) return; raf = requestAnimationFrame(() => { raf = 0; fitMbar(); }); }; window.addEventListener("scroll", fit, { passive: true }); window.addEventListener("resize", fit); }
@@ -10086,8 +10184,40 @@ function bind() {
     if (el.matches("input[type=radio][name]:not([data-ce]):not([data-local])")) {
       if (el.name === "units") { S.units = el.value; fillInputs(); update(); return; }
       let v = el.value; if (el.name === "goal.pace") { v = +v; delete S.goal.calcPace; delete S.goal.calcLabel; }
+      if ((el.name === "move.preset" || el.name === "move.adv.style") && liftHasCustom()) {
+        const prevPreset = S.move.preset, prevStyle = (S.move.adv || {}).style;
+        const same = el.name === "move.preset" ? v === prevPreset && !S.move.liftOwn : v === prevStyle;
+        if (!same && (el.name === "move.adv.style" || ["min", "2-3", "4+"].includes(v))) {
+          liftAsk("You have your own lifting details. Switch to this quick pick and replace them?", "Replace my details", "Keep my details").then((ok) => {
+            if (!ok) { fillInputs(); return; }
+            if (el.name === "move.preset") {
+              const keepPanel = !!S.move.liftPanel; S.move.preset = v; S.move.liftOwn = false; S.move.liftBase = v; S.move.liftPanel = keepPanel;
+              S.move.lifts = E.liftSeedRows(v, (S.move.adv || {}).style);
+              resetSetsToPreset();
+            } else {
+              S.move.adv = S.move.adv || { style: "mixed", rir: "2-3" }; S.move.adv.style = v;
+              const base = E.liftQuickPick(S.move.liftBase) ? S.move.liftBase : (E.liftQuickPick(S.move.preset) ? S.move.preset : "2-3");
+              S.move.liftOwn = false; S.move.liftBase = base;
+              if (S.move.preset === "custom") S.move.preset = base;
+              S.move.lifts = E.liftSeedRows(base, v);
+            }
+            liftSig = ""; fillInputs(); update();
+          });
+          return;
+        }
+      }
       setPath(el.name, v); if (el.name === "goal.gainMode") S.goal.gainSet = true;
-      if (el.name === "move.preset") { if (["min", "2-3", "4+"].includes(v)) resetSetsToPreset(); liftSig = ""; fillInputs(); }
+      if (el.name === "move.preset") {
+        if (["min", "2-3", "4+"].includes(v)) {
+          resetSetsToPreset(); S.move.liftBase = v;
+          if (S.move.liftPanel && !S.move.liftOwn) S.move.lifts = E.liftSeedRows(v, (S.move.adv || {}).style);
+        }
+        if (v === "custom") { S.move.liftPanel = true; }   // explicit Custom radio: existing custom-row formula
+        liftSig = ""; fillInputs();
+      }
+      if (el.name === "move.adv.style" && S.move.liftPanel && !S.move.liftOwn && E.liftQuickPick(S.move.preset)) {
+        S.move.lifts = E.liftSeedRows(S.move.preset, v); liftSig = "";
+      }
       if (el.name === "goal.type") { S.goal.touched = true; ensureTargets(); fillInputs(); setTimeout(revealExact, 60); }
       if (el.name === "food.style") { syncMacroStyle(el.value); mealStatus = ""; fillInputs(); applyMacroGrams(); }
       if (el.name === "food.yourMacros.unit") { const m = S.food.yourMacros, src = R && R.macros && !R.blocked ? (R.autoMacros || R.macros) : null;
@@ -10100,8 +10230,8 @@ function bind() {
     else if (el.matches("select[data-sel]")) { const v = el.value; if (el.dataset.sel === "profile.health.diabetes") Object.assign(S.profile.health, { diabetesAuto: false, diabetesPicked: true }); setPath(el.dataset.sel, /^\d+$/.test(v) ? +v : v); update(); }
     else if (el.matches("#planner-body select[data-pl]")) { S.move.planner[+el.dataset.pl].lift = +el.value; update(); }
     else if (el.matches("select[data-ct]")) { const e = S.move.cardio[+el.dataset.ct]; if (e) { e.type = el.value; if (e.by === "pace" && !E.CARDIO[e.type].pace) e.by = "effort"; } update(); }
-    else if (el.matches("select[data-lt]")) { const e = S.move.lifts[+el.dataset.lt]; if (e) e.type = el.value; update(); }
-    else if (el.matches("input[data-le]")) { const e = S.move.lifts[+el.dataset.le]; if (e) e.effort = el.value; syncLiftRir(); update(); }
+    else if (el.matches("select[data-lt]")) { const e = S.move.lifts[+el.dataset.lt]; if (e) { e.type = el.value; markLiftOwn(); } update(); }
+    else if (el.matches("input[data-le]")) { const e = S.move.lifts[+el.dataset.le]; if (e) { e.effort = el.value; markLiftOwn(); } syncLiftRir(); update(); }
     else if (el.matches("input[data-ce]")) { const e = S.move.cardio[+el.dataset.ce]; if (e) e.effort = el.value; update(); }
     else if (el.matches("input[data-cby]")) { const e = S.move.cardio[+el.dataset.cby]; if (e) e.by = el.value; update(); const f = $(`[data-crow="${el.dataset.cby}"] .cardio-adv input[data-f]`); f && f.focus(); }
     else if (el.id === "a1c-date") { const l = a1cNewOne ? null : a1cLatest(); if (l && /^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.value <= a1cToday()) { l.date = el.value; a1cSync(); update(); } }   // proposals-1125: the date of the A1c shown in Step 1
@@ -10162,14 +10292,20 @@ function bind() {
     if (t.id === "fs-scan-stop") { fsScanStop(); return; }
     if (t.dataset.uimode) { setUiMode(t.dataset.uimode); cardioSig = ""; update(); return; }
     if (t.id === "mymac-toggle") { S.food.yourMacros.on = !S.food.yourMacros.on; setSwitch(t, S.food.yourMacros.on); applyMacroGrams(); fillInputs(); update(); return; }
-    if (t.id === "lift-customize") { const m = S.move;   // seed rows from the current preset so nothing is lost
-      // daily-1204: keep the Lifting style the person picked (Strength, Circuit) instead of always seeding Hypertrophy; Mixed keeps Hypertrophy as before
-      const seedT = ({ strength: "strength", circuit: "circuit" })[(m.adv || {}).style] || "hypertrophy";
-      m.lifts = m.preset === "min" ? [{ type: "med", effort: "hard", min: 15, days: 2 }] : m.preset === "4+" ? [{ type: seedT, effort: "moderate", min: 60, days: 4 }]
-        : m.preset === "2-3" ? [{ type: seedT, effort: "moderate", min: 60, days: 3 }] : Array.isArray(m.lifts) && m.lifts.length ? m.lifts : [{ type: "hypertrophy", effort: "moderate", min: 45, days: 2 }];
-      if (["2-3", "4+"].includes(m.preset)) m.lifts.forEach((e) => { delete e.groups; delete e.groupW; });
-      m.preset = "custom"; liftSig = ""; liftVolOpen = true; fillInputs(); update(); const f = $("#lift-list select[data-lt]"); if (f) { f.focus(); f.closest(".lift-box").scrollIntoView({ block: "nearest" }); } return; }
+    if (t.id === "lift-customize") { const m = S.move;   // lift-1204: open the rows as a view of the quick pick; do not switch the model
+      if (m.liftOwn) { m.liftPanel = true; }
+      else if (E.liftQuickPick(m.preset)) {
+        m.liftBase = m.preset;
+        m.lifts = E.liftSeedRows(m.preset, (m.adv || {}).style);
+        m.liftPanel = true;
+      } else if (m.preset === "custom") {
+        m.liftPanel = true;   // legacy Custom: keep the saved rows and the custom-row formula
+      } else {
+        m.liftPanel = true;   // no quick pick yet: show the rows, leave the projection alone
+      }
+      liftSig = ""; liftVolOpen = true; fillInputs(); update(); const f = $("#lift-list select[data-lt]"); if (f) { f.focus(); f.closest(".lift-box").scrollIntoView({ block: "nearest" }); } return; }
     if (t.dataset && t.dataset.liftVol === "change") { openLiftVol(true); return; }
+    if (t.dataset && t.dataset.liftOwn === "reset") { resetLiftOwn(); fillInputs(); update(); return; }
     if (t.dataset && t.dataset.liftVol === "reset") { resetSetsToPreset(); fillInputs(); update(); return; }
     if (t.dataset && t.dataset.lead) { S.goal.exactLead = t.dataset.lead; update(); return; }
     if (t.id === "g-exact-clear") { Object.assign(S.goal, { targetWeightKg: null, targetBf: null, exactW: null, exactBf: null, exactBy: null, exactLead: null, exactStretchAck: null }); invalid.delete("exactW"); invalid.delete("exactBf"); fillInputs(); update(); return; }
@@ -10230,11 +10366,11 @@ function bind() {
     if (t.dataset.story != null) { S.ui.storyOpen = +t.dataset.story; renderStory(); save(); const tab = document.querySelector(`#story-card [role=tab][data-story="${S.ui.storyOpen}"]`); if (tab) tab.focus(); return; }
     if (t.dataset.rec && REC_APPLY[t.dataset.rec]) { REC_APPLY[t.dataset.rec](); fillInputs(); update(); const x = $("#expect"); if (x) { x.classList.add("flash"); setTimeout(() => x.classList.remove("flash"), 1500); } return; }
     if (t.dataset.gchip != null) { const e = S.move.lifts[+t.dataset.gchip]; if (!e) return; const k = t.dataset.g, on = (E.rowWeights(e)[k] || 0) > 0;
-      e.groupW = { ...(e.groupW || {}), [k]: on ? 0 : 1 }; delete e.groups; update(); return; }
-    if (t.dataset.greset != null) { const e = S.move.lifts[+t.dataset.greset]; if (e) { delete e.groupW; delete e.groups; } update(); return; }
+      e.groupW = { ...(e.groupW || {}), [k]: on ? 0 : 1 }; delete e.groups; markLiftOwn(); update(); return; }
+    if (t.dataset.greset != null) { const e = S.move.lifts[+t.dataset.greset]; if (e) { delete e.groupW; delete e.groups; markLiftOwn(); } update(); return; }
     if (t.id === "burn-known-toggle") { burnKnownOpen = !burnKnownOpen; renderBurnInputs(); if (burnKnownOpen) { const f = $("#burn-known-body input[data-f]:not([hidden])") || $("#burn-rmr-field input[data-f]"); f && f.focus(); } return; }
-    if (t.id === "lift-add") { if (S.move.lifts.length < 5) S.move.lifts.push({ type: "bodyweight", effort: "moderate", min: 30, days: 1 }); update(); const r = $$("#lift-list select[data-lt]"); if (r.length) r[r.length - 1].focus(); return; }
-    if (t.closest("[data-ldel]")) { S.move.lifts.splice(+t.closest("[data-ldel]").dataset.ldel, 1); liftSig = ""; update(); return; }
+    if (t.id === "lift-add") { if (S.move.lifts.length < 5) { S.move.lifts.push({ type: "bodyweight", effort: "moderate", min: 30, days: 1 }); markLiftOwn(); } update(); const r = $$("#lift-list select[data-lt]"); if (r.length) r[r.length - 1].focus(); return; }
+    if (t.closest("[data-ldel]")) { S.move.lifts.splice(+t.closest("[data-ldel]").dataset.ldel, 1); markLiftOwn(); liftSig = ""; update(); return; }
     if (t.id === "cardio-add") { if (S.move.cardio.length < 5) S.move.cardio.push({ type: "walking", effort: "moderate", by: "effort", min: 0 }); update(); const r = $$("#cardio-list select[data-ct]").pop(); r && r.focus(); return; }
     if (t.dataset.cdel) { S.move.cardio.splice(+t.dataset.cdel, 1); update(); $("#cardio-add").focus(); return; }
     if (t.id === "mbar-toggle") { mbarOpen = !mbarOpen; renderSummary(); return; }
