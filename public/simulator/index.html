@@ -712,6 +712,7 @@ hr.soft{border:0;border-top:1px solid rgba(231,237,245,.08);margin:1rem 0}
 .cardio-note{margin:0}
 #cardio-add{margin:.25rem 0 .4rem}
 @media (max-width:560px){.cardio-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.cardio-eff .seg{flex:1 1 100%;min-width:0}}
+.cardio-row.by-watch .cardio-top{grid-template-columns:minmax(0,1fr) auto}.cardio-min[hidden]{display:none}
 .cardio-del{width:2.5rem;height:2.5rem;margin:0 0 .15rem;border-radius:var(--r-sm);color:var(--muted);font-size:1.3rem;line-height:1;box-shadow:0 0 0 1px var(--border);background:var(--field)}
 .cardio-del:hover{color:var(--fg);background:rgba(231,237,245,.08)}
 
@@ -1609,6 +1610,8 @@ body{background-color:var(--bg);background-image:var(--app-bg-image);background-
 @media(max-width:63.99rem){body.has-tabs.has-mbar{padding-bottom:calc(var(--polish-bars,9.6rem) + env(safe-area-inset-bottom))}body.has-tabs.has-mbar main{padding-bottom:1.5rem}body.has-tabs.has-mbar .wiz-nav,body.has-tabs.has-mbar #wizard{padding-bottom:1rem}}
 /* ship-1023c: the new site header replaced the bottom tab bar, so the summary bar sits on the bottom edge again (was floating 3.9rem up over the footer) */
 @media(max-width:63.99rem){body.has-tabs.tabs-gone .mbar{bottom:env(safe-area-inset-bottom,0px)}body.has-tabs.tabs-gone{padding-bottom:env(safe-area-inset-bottom,0px)}body.has-tabs.tabs-gone .ask-fab{bottom:calc(1.1rem + env(safe-area-inset-bottom))}body.has-tabs.has-mbar.tabs-gone .ask-fab{bottom:calc(5.2rem + env(safe-area-inset-bottom))}body.has-tabs.has-mbar.tabs-gone{padding-bottom:calc(var(--polish-bars,6rem) + env(safe-area-inset-bottom))}}
+/* fix-1204b: on phones the fixed summary bar (and tab bar) sat over fields the browser had scrolled into view, e.g. the Customize minutes/days boxes. Controls now keep a scroll margin equal to the height of those bars, so focusing or scrolling to one lands it clear of them. The bar itself is unchanged. */
+@media(max-width:63.99rem){html{scroll-padding-bottom:calc(var(--polish-bars,9.6rem) + 1rem + env(safe-area-inset-bottom))}body.has-mbar :is(input,select,textarea,button,summary,.field,.seg,.chip-row,.lift-row,.cardio-row){scroll-margin-bottom:calc(var(--polish-bars,9.6rem) + 1rem + env(safe-area-inset-bottom))}}
 /* polish-1023: source number buttons get a 32px invisible tap area (looks unchanged) */
 .fn::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,32px);height:max(100%,32px);transform:translate(-50%,-50%)}
 </style>
@@ -1993,7 +1996,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                 <label class="field" data-field="bf"><span class="label">Body fat</span>
                   <span class="control"><input data-f="bf" inputmode="decimal"><span class="unit">%</span></span><span class="err"></span></label>
                 <label class="field" data-field="bfBy"><span class="label">Measured by</span>
-                  <span class="control"><select data-sel="profile.bfBy"><option value="">Not sure</option><option value="dexa">DEXA scan</option><option value="scale">Smart scale or InBody</option><option value="calipers">Calipers</option><option value="other">Something else</option></select></span>
+                  <span class="control"><select data-sel="profile.bfBy"><option value="">Not sure</option><option value="dexa">DEXA scan</option><option value="calipers">Calipers</option><option value="other">Something else</option></select></span>
                   <span class="hint">A DEXA scan is the most accurate. Only this number is used.</span></label>
               </div>
               <div data-bfmode="navy">
@@ -6118,6 +6121,10 @@ function fillInputs() {
   }
   for (const c of $$("input[data-check]")) c.checked = !!getPath(c.dataset.check);
   for (const s of $$("select[data-sel]")) s.value = String(getPath(s.dataset.sel));
+  // fix-1204b: "Smart scale or InBody" was a second Smart scale choice (the Body fat picker above already has one). It's gone from the list; an old save that used it keeps its value and label, shown as the saved choice until it is changed.
+  { const bs = $('select[data-sel="profile.bfBy"]'); if (bs) { const old = bs.querySelector('option[data-legacy]'), keep = S.profile.bfBy === "scale";
+      if (keep && !old) { const o = document.createElement("option"); o.value = "scale"; o.textContent = "Smart scale (saved)"; o.dataset.legacy = "1"; bs.appendChild(o); } else if (!keep && old) old.remove();
+      if (keep) bs.value = "scale"; } }
   $$("[data-u=w]").forEach((e) => (e.textContent = uW())); $$("[data-u=len]").forEach((e) => (e.textContent = imp() ? "in" : "cm"));
   setSwitch($("#actual-toggle"), S.food.actualOn); setSwitch($("#planner-toggle"), S.move.plannerOn);
   for (const k of [...invalid]) { const el = $(`[data-field="${k}"]`); setErr(el, k, ""); }
@@ -7450,9 +7457,10 @@ function syncLiftRir() { const m = S.move, r = m.preset === "custom" ? rirFromLi
 let cardioSig = "";
 function cardioRowHtml(e, i) {
   const C = E.CARDIO, minF = i === 0 ? "cardio" : `cardio${i}`, adv = S.ui && S.ui.mode === "advanced";
-  return `<div class="cardio-row" data-crow="${i}">
+  const watch = adv && e.by === "watch";
+  return `<div class="cardio-row${watch ? " by-watch" : ""}" data-crow="${i}">
     <div class="cardio-top"><label class="field cardio-type"><span class="label">${i === 0 ? "Type" : `Type ${i + 1}`}</span><span class="control"><select data-ct="${i}" aria-label="Cardio type ${i + 1}">${Object.entries(C).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join("")}</select></span></label>
-      <label class="field cardio-min" data-field="${minF}"><span class="label">Minutes a week</span><span class="control"><input data-f="${minF}" inputmode="numeric" aria-label="${C[e.type] ? C[e.type].label : "Cardio"} minutes per week"><span class="unit">min</span></span><span class="err"></span></label>
+      <label class="field cardio-min" data-field="${minF}"${watch ? " hidden" : ""}><span class="label">Minutes a week</span><span class="control"><input data-f="${minF}" inputmode="numeric" aria-label="${C[e.type] ? C[e.type].label : "Cardio"} minutes per week"><span class="unit">min</span></span><span class="err"></span></label>
       ${i > 0 ? `<button type="button" class="x cardio-del" data-cdel="${i}" aria-label="Remove cardio type ${i + 1}">×</button>` : ""}</div>
     <div class="cardio-eff" data-ceff-wrap="${i}"><fieldset class="seg seg-sm"><legend class="sr-only">Effort for cardio type ${i + 1}</legend>${EFFORTS.map(([k, l]) => `<label><input type="radio" name="cardio-eff-${i}" value="${k}" data-ce="${i}"><span>${l}</span></label>`).join("")}</fieldset><span class="hint cardio-note" data-cnote="${i}"></span></div>
     ${adv ? cardioAdvHtml(e, i) : ""}
@@ -7464,7 +7472,7 @@ function cardioAdvHtml(e, i) {
   return `<div class="cardio-adv"><fieldset class="seg seg-sm"><legend class="sr-only">Measure cardio type ${i + 1} by</legend>${opts.map(([k, l]) => `<label><input type="radio" name="cardio-by-${i}" value="${k}" data-cby="${i}" data-local ${by === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
     ${by === "hr" ? `<div class="row mt-s">${fld(`chr${i}`, "Average heart rate", "bpm", "e.g. 135")}</div><p class="hint">Keytel (2005) heart-rate equation, using your age, weight and sex. Best for steady sessions at about 90–150 bpm.</p>` : ""}
     ${by === "pace" ? `<div class="row mt-s">${fld(`cpace${i}`, "Average pace", imp() ? "min/mi" : "min/km", imp() ? "e.g. 9:30" : "e.g. 5:55", "data-nostp")}${e.type === "incline" || e.type === "walking" ? fld(`cgrade${i}`, "Incline", "%", "e.g. 8") : ""}</div><p class="hint">ACSM walking and running equations (speed and grade).</p>` : ""}
-    ${by === "watch" ? `<div class="row mt-s">${fld(`ckcal${i}`, "Active calories a week", "kcal", "from your watch")}</div><p class="hint">Use the "active" number, which leaves out resting burn. Wrist devices often overestimate exercise calories, so treat it as a rough figure.</p>` : ""}
+    ${by === "watch" ? `<div class="row mt-s">${fld(`ckcal${i}`, "Active calories a week", "kcal", "from your watch")}</div><p class="hint">Use the "active" number, which leaves out resting burn. Wrist devices often overestimate exercise calories, so treat it as a rough figure. Minutes and effort aren't needed here.</p>` : ""}
   </div>`;
 }
 function renderCardio() {
@@ -7572,7 +7580,8 @@ function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
   const tenK = Math.max(0, 7000) * S.profile.heightCm * (S.profile.sex === "m" ? 0.415 : 0.413) / 100 / 1000 * 0.5 * S.profile.weightKg;
   $("#mult-label").textContent = `${a.multiplier.toFixed(2)}× BMR · ${E.multiplierLabel(a.multiplier)}`;
   const tw = E.weeklyTraining(m), liftTxt = tw.liftSessions === 0 ? "0" : m.plannerOn || tw.custom ? String(+tw.liftSessions.toFixed(1)) : tw.liftSessions === 2.5 ? "2–3" : "4+";
-  $("#week-chips").innerHTML = [[m.steps.toLocaleString("en-US"), "steps a day"], [liftTxt, "lifting sessions a week"], [String(Math.round(tw.cardioMin)), "cardio minutes a week"], [fK(a.tdee), "kcal daily burn"]]
+  const wkKcal = isAdv() && !S.move.noCardio && !S.move.plannerOn && Array.isArray(S.move.cardio) ? S.move.cardio.reduce((n, e) => n + (e && e.by === "watch" ? Math.max(0, +e.kcalWeek || 0) : 0), 0) : 0;   // fix-1204b: a Watch row has no minutes to show, so the chip shows its calories
+  $("#week-chips").innerHTML = [[m.steps.toLocaleString("en-US"), "steps a day"], [liftTxt, "lifting sessions a week"], (wkKcal > 0 && !(tw.cardioMin > 0) ? [fK(wkKcal), "watch cardio kcal a week"] : [String(Math.round(tw.cardioMin)), "cardio minutes a week"]), [fK(a.tdee), "kcal daily burn"]]
     .map(([v, k]) => `<span class="wchip"><strong>${v}</strong>${k}</span>`).join("");
   $("#burn").innerHTML = `<div class="bd">${rows.map(([k, v, hl]) => `<div class="bd-row ${hl ? "hl" : ""}"><span>${k}</span><span class="t"><i style="width:${Math.max(0.5, 100 * v / a.tdee).toFixed(1)}%"></i></span><span class="n">${fK(v)}</span></div>`).join("")}</div>
   <div class="bd-total"><span class="muted">Estimated daily burn</span><b>${fK(a.tdee)} kcal</b></div>
@@ -10240,7 +10249,7 @@ function bind() {
       if (el.name === "profile.health.cancer" || el.name === "profile.health.bf") { if (E.holdsGoal(S.profile.health)) S.goal.type = "maintain"; }
       update();
     } else if (el.matches("input[data-check]")) { setPath(el.dataset.check, el.checked); if (E.holdsGoal(S.profile.health) && S.goal.type !== "maintain") S.goal.type = "maintain"; update(); }
-    else if (el.matches("select[data-sel]")) { const v = el.value; if (el.dataset.sel === "profile.health.diabetes") Object.assign(S.profile.health, { diabetesAuto: false, diabetesPicked: true }); setPath(el.dataset.sel, /^\d+$/.test(v) ? +v : v); update(); }
+    else if (el.matches("select[data-sel]")) { const v = el.value; if (el.dataset.sel === "profile.bfBy" && v !== "scale") { const lo = el.querySelector("option[data-legacy]"); if (lo) lo.remove(); } if (el.dataset.sel === "profile.health.diabetes") Object.assign(S.profile.health, { diabetesAuto: false, diabetesPicked: true }); setPath(el.dataset.sel, /^\d+$/.test(v) ? +v : v); update(); }
     else if (el.matches("#planner-body select[data-pl]")) { S.move.planner[+el.dataset.pl].lift = +el.value; update(); }
     else if (el.matches("select[data-ct]")) { const e = S.move.cardio[+el.dataset.ct]; if (e) { e.type = el.value; if (e.by === "pace" && !E.CARDIO[e.type].pace) e.by = "effort"; } update(); }
     else if (el.matches("select[data-lt]")) { const e = S.move.lifts[+el.dataset.lt]; if (e) { e.type = el.value; markLiftOwn(); } update(); }
