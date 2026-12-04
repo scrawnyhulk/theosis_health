@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LogoLockup } from "@/components/site/logo-lockup";
 import { QuickFind } from "@/components/site/quick-find";
 import { NavPlaque } from "@/components/site/health-hacks-mark";
-import { healthNav } from "@/lib/links";
+import { healthNav, SHOP_URL } from "@/lib/links";
 
 import { Activity, Calculator, Flame, Gauge, Lightbulb, Mail, MessageCircle, PersonStanding, Fuel, Zap } from "lucide-react";
 import { PHONE_ICON_STYLE, TabFace, tabClass, type TabIcons } from "@/components/site/phone-tabs";
@@ -71,10 +71,17 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="flex items-center gap-2">
           <Button asChild variant="invert" size="sm">
-            <Link to="/contact">Contact</Link>
+            <a href={SHOP_URL} target="_blank" rel="noopener noreferrer">
+              Shop
+            </a>
           </Button>
+          <div className="hidden xl:flex">
+            <Button asChild variant="invert" size="sm">
+              <Link to="/contact">Contact</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </header>
