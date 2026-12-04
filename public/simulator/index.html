@@ -2498,7 +2498,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
             <div id="ai-body"></div>
             <div id="ai-stages"></div>
           </div>
-          <details class="card expert-card adv-only" id="expert-card"><summary><b>Expert mode</b>: raw numbers and model settings</summary><div id="expert-body"></div></details>
+          <details class="card expert-card adv-only" id="expert-card"><summary><b>Expert mode</b><small>Raw numbers and model settings</small></summary><div id="expert-body"></div></details>
           <details class="card proj-more" id="fig-card" hidden><summary><b>See it in a body</b><small>Optional 3D illustration of where the fat goes over your plan</small></summary><div id="fig-card-body"></div></details>
           <div class="card" id="recap-card">
             <p class="eyebrow card-eyebrow">Summary</p>
@@ -6445,6 +6445,13 @@ function recSim(fn) {
   catch (e) { return null; }
   finally { const o = JSON.parse(keep); S.goal = Object.assign(S.goal, o.g); S.move = Object.assign(S.move, o.m); S.food = Object.assign(S.food, o.f); }
 }
+/* daily-1204: protein lines in Recommendations name the plan's real protein rule (grams, g/kg and reference weight) instead of a fixed "1 g per lb of goal weight", which was wrong for ideal-body-weight, current-weight and 1.6–2.0 g/kg plans and for goals with no goal weight */
+function recProteinLine(target) {
+  if (R && R.psmf && R.psmf.protein) return `${target ? "Your target is" : "Your plan already assumes"} at least ${R.psmf.protein} g of protein a day (1 g per lb of your ${esc(R.psmf.basis)}).`;
+  const pr = R && R.protein, ref = R && R.ref;
+  if (!pr || !ref) return target ? "Around 1 g of protein per lb of a healthy reference weight protects muscle." : "Your plan already sets protein high.";
+  return `${target ? "Your target is" : "Your plan already assumes"} about ${pr.g} g of protein a day (${pr.perKg} g per kg${pr.perKg === 2.2 ? ", 1 g per lb," : ""} of ${esc(ref.basis)}).`;
+}
 function recItems() {
   if (!R || R.blocked || !R.main) return [];
   const rows = R.main.rows, s0 = rows[0], e = rows[rows.length - 1], dF = e.fatKg - s0.fatKg, dL = e.leanKg - s0.leanKg, wk = Math.max(1, e.day / 7);
@@ -6452,7 +6459,7 @@ function recItems() {
   const fatLean = (r) => `About <b>${fWd(s0.fatKg, r.fatKg)}</b> fat and <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> by week ${fWk(e.day)} (now ${fWd(s0.fatKg, e.fatKg)} fat, ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}).`;
   if (R.dir === "gain" && dF > 0.5 && dF > 0.5 * Math.max(0.1, dF + Math.max(0, dL))) {
     const canLeaner = !(S.goal.type === "gain" && gainModeOf(S.goal) !== "fast") && !S.food.actualOn;
-    out.push({ id: canLeaner ? "leaner" : null, h: "Most of this gain is fat", b: `A smaller surplus (about 250–350 kcal a day) builds nearly the same muscle with much less fat. Keep protein high (around 1 g per lb of goal weight, about 2 g/kg) and get the extra calories mainly from carbs rather than fat, give it a longer timeline, and add steps or some cardio.${lifting ? "" : " Most important: add lifting (Move step), or the gain is almost all fat."}`,
+    out.push({ id: canLeaner ? "leaner" : null, h: "Most of this gain is fat", b: `A smaller surplus (about 250–350 kcal a day) builds nearly the same muscle with much less fat. Keep protein at your target (about ${R.protein.g} g a day) and get the extra calories mainly from carbs rather than fat, give it a longer timeline, and add steps or some cardio.${lifting ? "" : " Most important: add lifting (Move step), or the gain is almost all fat."}`,
       eff: canLeaner ? eff(fatLean, REC_APPLY.leaner) : "", btn: "Try a lean gain (smaller surplus)" });
     if (fixedOn()) out.push({ id: "steps", h: "Move a bit more", b: "About 2,500 more steps a day burns roughly 100–150 kcal, trimming fat gain without touching muscle.", eff: eff(fatLean, REC_APPLY.steps), btn: "Try +2,500 steps a day" });
   }
@@ -6464,8 +6471,8 @@ function recItems() {
       eff: S.move.preset === "custom" ? eff((r) => `About <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> by week ${fWk(e.day)} (now ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}).`, REC_APPLY.addGroups) : "", btn: "Try adding them" }); }
   if (R.dir === "loss" && dL < -0.45) {
     if (!lifting) out.push({ id: "lift", h: "You'd lose muscle on this cut", b: "Lifting 2–3 times a week is the strongest signal to keep muscle while you lose fat.", eff: eff((r) => `About <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> (now ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}) and ${fWd(s0.fatKg, r.fatKg)} fat by week ${fWk(e.day)}.`, REC_APPLY.lift), btn: "Try lifting 2–3× a week" });
-    if (S.food.actualOn && S.food.actualProtein !== "high") out.push({ id: "protein", h: "Eat more protein", b: "Around 1 g per lb of goal weight (about 2 g/kg) protects muscle in a deficit.", eff: eff((r) => `About <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> (now ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}).`, REC_APPLY.protein), btn: "Try high protein" });
-    else if (!S.food.actualOn) out.push({ id: null, h: "Keep protein high", b: "Your plan already assumes about 1 g of protein per lb of goal weight. Hitting it every day is what protects muscle.", eff: "" });
+    if (S.food.actualOn && S.food.actualProtein !== "high") out.push({ id: "protein", h: "Eat more protein", b: `${recProteinLine(true)} Getting close to it protects muscle in a deficit.`, eff: eff((r) => `About <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> (now ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}).`, REC_APPLY.protein), btn: "Try high protein" });
+    else if (!S.food.actualOn) out.push({ id: null, h: "Keep protein high", b: `${recProteinLine()} Hitting it every day is what protects muscle.`, eff: "" });
     const slowR = S.goal.type === "maxloss" || (+S.goal.pace || 0) > 0.45 ? recSim(REC_APPLY.slower) : null;   // daily-1127: skip it when a smaller deficit changes nothing (e.g. intake already held at the calorie floor), instead of "About −2.5 lb lean (now −2.5 lb lean)"
     if (slowR && (Math.abs(slowR.leanKg - e.leanKg) > 0.05 || Math.abs(slowR.fatKg - e.fatKg) > 0.05)) out.push({ id: "slower", h: "A smaller deficit keeps more muscle", b: "Losing a little slower (a smaller deficit) means less muscle loss, especially when you're already lean.", eff: eff((r) => `About <b>${r.leanKg - s0.leanKg > 0.1 ? fLeanL(r.leanKg - s0.leanKg) : fLeanL(s0.leanKg, r.leanKg)}</b> and ${fWd(s0.fatKg, r.fatKg)} fat by week ${fWk(e.day)} (now ${dL > 0.1 ? fLeanL(dL) : fLeanL(s0.leanKg, e.leanKg)}, ${fWd(s0.fatKg, e.fatKg)} fat).`, REC_APPLY.slower), btn: "Try a smaller deficit" });
   }
@@ -10156,8 +10163,10 @@ function bind() {
     if (t.dataset.uimode) { setUiMode(t.dataset.uimode); cardioSig = ""; update(); return; }
     if (t.id === "mymac-toggle") { S.food.yourMacros.on = !S.food.yourMacros.on; setSwitch(t, S.food.yourMacros.on); applyMacroGrams(); fillInputs(); update(); return; }
     if (t.id === "lift-customize") { const m = S.move;   // seed rows from the current preset so nothing is lost
-      m.lifts = m.preset === "min" ? [{ type: "med", effort: "hard", min: 15, days: 2 }] : m.preset === "4+" ? [{ type: "hypertrophy", effort: "moderate", min: 60, days: 4 }]
-        : m.preset === "2-3" ? [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }] : Array.isArray(m.lifts) && m.lifts.length ? m.lifts : [{ type: "hypertrophy", effort: "moderate", min: 45, days: 2 }];
+      // daily-1204: keep the Lifting style the person picked (Strength, Circuit) instead of always seeding Hypertrophy; Mixed keeps Hypertrophy as before
+      const seedT = ({ strength: "strength", circuit: "circuit" })[(m.adv || {}).style] || "hypertrophy";
+      m.lifts = m.preset === "min" ? [{ type: "med", effort: "hard", min: 15, days: 2 }] : m.preset === "4+" ? [{ type: seedT, effort: "moderate", min: 60, days: 4 }]
+        : m.preset === "2-3" ? [{ type: seedT, effort: "moderate", min: 60, days: 3 }] : Array.isArray(m.lifts) && m.lifts.length ? m.lifts : [{ type: "hypertrophy", effort: "moderate", min: 45, days: 2 }];
       if (["2-3", "4+"].includes(m.preset)) m.lifts.forEach((e) => { delete e.groups; delete e.groupW; });
       m.preset = "custom"; liftSig = ""; liftVolOpen = true; fillInputs(); update(); const f = $("#lift-list select[data-lt]"); if (f) { f.focus(); f.closest(".lift-box").scrollIntoView({ block: "nearest" }); } return; }
     if (t.dataset && t.dataset.liftVol === "change") { openLiftVol(true); return; }
