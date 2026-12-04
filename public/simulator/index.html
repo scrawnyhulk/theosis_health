@@ -5875,7 +5875,7 @@ const defaults = () => ({
   goal: { type: "steady", targetBf: null, targetWeightKg: null, deadline: null, window: 12, pace: 0.6, touched: false, gainMode: "lean", gainTargetKg: null, bfCeiling: null, exactW: null, exactBf: null, exactBy: null, exactLead: null, exactStretchAck: null,
     strength: { lifts: ["squat", "bench", "deadlift"], log: [] } },   // strength-goal-1123: lifts to track and dated best sets ({ key, date, wKg, reps }); arrays so merge() keeps them
   move: { steps: 7500, preset: "none", noLift: false, noCardio: false, presetBefore: null, cardioMin: 0, cardio: [{ type: "cycling", effort: "moderate", by: "effort" }], experience: "beginner", plannerOn: false, planner: DAYS.map(() => ({ lift: 0, cardio: 0 })), adv: { style: "mixed", sets: null, setsOwn: false, rir: "2-3" },
-    lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {}, liftOwn: false, liftBase: null, liftPanel: false },
+    lifts: [{ type: "hypertrophy", effort: "moderate", min: 60, days: 3 }], groups: {}, liftOwn: false, liftBase: null, liftPanel: false, liftCustomUi: false },
   food: { proteinRef: "goal", actualOn: false, actualKcal: null, actualProtein: "moderate", actualProteinG: null, actualCarbsG: null, actualFatG: null, actualProteinEst: true, style: "balanced", dietBreakEvery: 0, bmrEq: "mifflin", psmf: false, mealDay: "everyday", favBase: "everyday", mealDiet: "balanced", mealPattern: "all", mealSrc: "rec", mealUsed: null, mealMacros: null, log: [], logUsed: false, logDone: false, psmfNoteOff: null, avgUsed: null,
     rmr: null, tdeeKnown: null, burnKind: null, refeedDays: 0, yourMacros: { on: false, unit: "pct", p: 30, c: 40, f: 30 } },
   // foodlog-dash-1123: listed here so they survive a reload. merge() only keeps keys that exist in defaults, so weekly weigh-ins, the lab log,
@@ -6113,6 +6113,9 @@ function fillInputs() {
   $('[data-f="steps"]').value = S.move.steps; { const bx = $('[data-f="stepsN"]'); if (bx) { bx.value = fmtSteps(S.move.steps); stepsErr(""); } }
   if (typeof labelSteppers === "function" && $(".control.has-stp")) labelSteppers();
   for (const r of $$("input[type=radio][name]:not([data-ce]):not([data-local])")) { const v = r.name === "units" ? S.units : getPath(r.name); r.checked = String(v) === r.value; }
+  if (S.move.liftCustomUi && S.move.preset !== "custom") {   // Custom radio is a view of the quick pick, not a second model
+    $$("input[name='move.preset']").forEach((r) => { r.checked = r.value === "custom"; });
+  }
   for (const c of $$("input[data-check]")) c.checked = !!getPath(c.dataset.check);
   for (const s of $$("select[data-sel]")) s.value = String(getPath(s.dataset.sel));
   $$("[data-u=w]").forEach((e) => (e.textContent = uW())); $$("[data-u=len]").forEach((e) => (e.textContent = imp() ? "in" : "cm"));
@@ -6302,7 +6305,7 @@ function markLiftOwn() {
 }
 function resetLiftOwn() {
   const m = S.move, base = E.liftQuickPick(m.liftBase) ? m.liftBase : (E.liftQuickPick(m.preset) ? m.preset : "2-3");
-  m.preset = base; m.liftBase = base; m.liftOwn = false; m.liftPanel = false;
+  m.preset = base; m.liftBase = base; m.liftOwn = false; m.liftPanel = false; m.liftCustomUi = false;
   m.lifts = E.liftSeedRows(base, (m.adv || {}).style);
   liftSig = "";
 }
@@ -10184,6 +10187,17 @@ function bind() {
     if (el.matches("input[type=radio][name]:not([data-ce]):not([data-local])")) {
       if (el.name === "units") { S.units = el.value; fillInputs(); update(); return; }
       let v = el.value; if (el.name === "goal.pace") { v = +v; delete S.goal.calcPace; delete S.goal.calcLabel; }
+      if (el.name === "move.preset" && v === "custom" && S.move.preset !== "custom") {
+        const m = S.move;   // pick Custom: show the quick-pick rows, keep the quick-pick formula
+        if (!m.liftOwn && E.liftQuickPick(m.preset)) {
+          m.liftBase = m.preset;
+          m.lifts = E.liftSeedRows(m.preset, (m.adv || {}).style);
+        } else if (!m.liftOwn && !E.liftQuickPick(m.liftBase) && E.liftQuickPick(m.presetBefore)) {
+          m.liftBase = m.presetBefore;
+        }
+        m.liftPanel = true; m.liftCustomUi = true; liftSig = ""; liftVolOpen = true;
+        fillInputs(); update(); return;
+      }
       if ((el.name === "move.preset" || el.name === "move.adv.style") && liftHasCustom()) {
         const prevPreset = S.move.preset, prevStyle = (S.move.adv || {}).style;
         const same = el.name === "move.preset" ? v === prevPreset && !S.move.liftOwn : v === prevStyle;
@@ -10191,7 +10205,7 @@ function bind() {
           liftAsk("You have your own lifting details. Switch to this quick pick and replace them?", "Replace my details", "Keep my details").then((ok) => {
             if (!ok) { fillInputs(); return; }
             if (el.name === "move.preset") {
-              const keepPanel = !!S.move.liftPanel; S.move.preset = v; S.move.liftOwn = false; S.move.liftBase = v; S.move.liftPanel = keepPanel;
+              const keepPanel = !!S.move.liftPanel; S.move.preset = v; S.move.liftOwn = false; S.move.liftBase = v; S.move.liftPanel = keepPanel; S.move.liftCustomUi = false;
               S.move.lifts = E.liftSeedRows(v, (S.move.adv || {}).style);
               resetSetsToPreset();
             } else {
@@ -10209,10 +10223,9 @@ function bind() {
       setPath(el.name, v); if (el.name === "goal.gainMode") S.goal.gainSet = true;
       if (el.name === "move.preset") {
         if (["min", "2-3", "4+"].includes(v)) {
-          resetSetsToPreset(); S.move.liftBase = v;
+          resetSetsToPreset(); S.move.liftBase = v; S.move.liftCustomUi = false;
           if (S.move.liftPanel && !S.move.liftOwn) S.move.lifts = E.liftSeedRows(v, (S.move.adv || {}).style);
         }
-        if (v === "custom") { S.move.liftPanel = true; }   // explicit Custom radio: existing custom-row formula
         liftSig = ""; fillInputs();
       }
       if (el.name === "move.adv.style" && S.move.liftPanel && !S.move.liftOwn && E.liftQuickPick(S.move.preset)) {
