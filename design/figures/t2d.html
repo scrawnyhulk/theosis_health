@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Type 2 diabetes remission</title>
+<style>
+  :root {
+    --bg: #071018; --card: #0d1b2c; --line: #1d3d62; --ink: #f3f7fb;
+    --muted: #9eb0c4; --blue: #6eb6f5; --gold: #e2b15c; --ok: #7dcea0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    width: 900px; height: 1980px; color: var(--ink);
+    font-family: Inter, "Liberation Sans", sans-serif;
+    background:
+      radial-gradient(70% 30% at 90% 0%, rgba(47,126,212,.25), transparent 55%),
+      #071018;
+    padding: 34px 38px 26px;
+  }
+  .brand { font-size: 13px; letter-spacing: .28em; color: var(--blue); font-weight: 700; }
+  h1 { margin: 8px 0 0; font-size: 46px; line-height: .98; letter-spacing: -0.03em; }
+  h1 span { color: var(--gold); }
+  .lede { margin: 12px 0 0; color: var(--muted); font-size: 18px; line-height: 1.4; max-width: 780px; }
+  .card {
+    margin-top: 14px;
+    background: linear-gradient(180deg, rgba(18,40,66,.94), rgba(10,22,36,.94));
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px;
+  }
+  h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  p { margin: 0; font-size: 16.5px; line-height: 1.4; }
+  .muted { color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .stat { background: rgba(0,0,0,.28); border-radius: 12px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 28px; color: var(--blue); letter-spacing: -0.03em; }
+  .stat span { color: var(--muted); font-size: 13.5px; line-height: 1.3; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 16px; }
+  th { text-align: left; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; }
+  td { padding: 6px 8px; border-top: 1px solid rgba(255,255,255,.08); }
+  td.n { font-weight: 750; color: var(--ok); font-variant-numeric: tabular-nums; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  ol { margin: 6px 0 0; padding-left: 18px; }
+  li { margin: 4px 0; font-size: 16px; line-height: 1.35; }
+  .warn {
+    margin-top: 12px; border: 1px solid rgba(226,177,92,.45); border-radius: 14px;
+    padding: 12px 14px; background: rgba(226,177,92,.08); font-size: 16px; line-height: 1.4;
+  }
+  footer { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="brand">THEOSIS HEALTH</div>
+  <h1>Type 2 can often <span>move backward.</span></h1>
+  <p class="lede">In supervised trials, losing enough extra fat — especially fat inside the liver and pancreas — brought blood sugar back under the diabetes line for many people. Remission is not a promise, and it is not a cure.</p>
+
+  <section class="card">
+    <h2>What “remission” meant in these studies</h2>
+    <p>An A1c under 6.5% without diabetes medication. In DiRECT, that had to hold for at least 2 months off all antidiabetic drugs. People were supported by a clinic. This is not a reason to stop medicine on your own.</p>
+    <div class="stats">
+      <div class="stat"><b>46%</b><span>of the DiRECT program group in remission at 1 year, vs 4% with usual care</span></div>
+      <div class="stat"><b>86%</b><span>of people who lost 15 kg (33 lb) or more were in remission at 1 year</span></div>
+      <div class="stat"><b>14 of 20</b><span>in the smaller ReTUNE study, BMI under 27, reached remission</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>DiRECT — the weight lost, and the odds</h2>
+    <p>Lean and colleagues, Lancet 2018. Primary care in the UK. Type 2 diabetes for under 6 years, BMI 27–45, not on insulin, ages 20–65. A supervised low-calorie formula phase, then food and support. These remission rates are for everyone in the trial, grouped by how much weight they lost:</p>
+    <table>
+      <thead><tr><th>Weight lost at 1 year</th><th>In remission</th></tr></thead>
+      <tbody>
+        <tr><td>0–5 kg</td><td class="n">about 7%</td></tr>
+        <tr><td>5–10 kg</td><td class="n">about 34%</td></tr>
+        <tr><td>10–15 kg</td><td class="n">about 57%</td></tr>
+        <tr><td>15 kg or more</td><td class="n">about 86%</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:8px">More weight lost, better odds in this trial. A smaller loss can still help blood sugar. It was less likely, by itself, to meet this definition of remission.</p>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Why the organs matter</h2>
+      <p>In the DiRECT mechanism study (Taylor et al., Cell Metabolism 2018), liver fat and pancreas fat fell with the weight loss. Remission still depended on the pancreas being able to make insulin again. People who responded had a shorter time since diagnosis.</p>
+      <p style="margin-top:8px">Fat leaving the organs was part of the story. It was not a guarantee. If the weight returns, liver fat and the diabetes often return with it.</p>
+    </section>
+    <section class="card">
+      <h2>Not only at a high BMI</h2>
+      <p>The personal fat threshold (Taylor &amp; Holman, Clin Sci 2015) says the spillover point is individual. Two people at the same weight can be in different places.</p>
+      <p style="margin-top:8px">ReTUNE (Taylor et al., Clin Sci 2023) tested that in 20 people with BMI under 27 and diabetes under 6 years. 70% reached remission after a supervised loss of about 6.5% of body weight (median). Small study. Same direction as DiRECT.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>What the trials actually did</h2>
+    <ol>
+      <li>A large, supervised calorie cut — not a branded “magic” diet. DiRECT used formula shakes around 825–853 kcal a day for 3–5 months, then a step back to food.</li>
+      <li>Medicine was adjusted by the study team as sugar fell. That is the opposite of stopping insulin in the kitchen.</li>
+      <li>The result had to be kept. Remission at one year is not “cured.”</li>
+    </ol>
+    <p style="margin-top:8px">On this site the practical version, done with a clinician, is the same idea: calories below what you use, protein kept high so the loss is more fat than muscle, walking, and a little lifting. There is no single diet that the trials crowned.</p>
+  </section>
+
+  <div class="warn">
+    <strong>Talk with your healthcare provider.</strong> Do not stop insulin or other diabetes medication on your own. Blood sugar can drop fast. These trials excluded people on insulin and people with longer-standing diabetes. Your situation may be different. This is education, not a treatment plan.
+  </div>
+
+  <footer>
+    <strong>Sources.</strong> Lean MEJ et al. Lancet. 2018;391:541–551 (DiRECT). Taylor R et al. Cell Metab. 2018;28:547–556. Taylor R et al. Clin Sci (Lond). 2023;137:1333–1346 (ReTUNE). Taylor R, Holman RR. Clin Sci (Lond). 2015;128:405–410 (personal fat threshold). Theosis Health.
+  </footer>
+</body>
+</html>

@@ -26,7 +26,7 @@ export type Hack = {
 };
 
 export function creditKicker(source: string, jokeSteal?: boolean) {
-  return jokeSteal ? `Stolen from ${source}` : `Reference: ${source}`;
+  return jokeSteal ? `Credit: ${source}` : `Reference: ${source}`;
 }
 
 export const hackCovers: Partial<Record<HackSlug, { src: string; alt: string; object?: string }>> = {
@@ -180,7 +180,7 @@ paragraphs: [
     jokeSteal: true,
 paragraphs: [
       "Food companies are not trying to make grocery shopping easy. They are trying to win the shelf. “Protein.” “Healthy.” “Organic.” “Made with whole grains.” That is the advertising major working for Kraft trying to one-up last quarter’s campaign. The label is designed to confuse you. The nutrition facts are the only part that has to tell the truth — and even then, you have to know which two numbers to trust.",
-      "This one is not mine. It is Dr. Ted Naiman’s, and I use it every time I turn a bag over. The graphic below is his. I am showing it here so you can steal it the same way I did.",
+      "This one is not mine. The rule is Dr. Ted Naiman’s; the graphic below is my version of it. I use it every time I turn a bag over.",
       "Find protein grams per serving. Multiply by 10 — or just add a zero. Compare that number to calories per serving. If protein × 10 meets or beats the calories, the food is at least 40% protein. That is the ideal.",
       "You do not have to hit 40% every time. If it is 30% protein or more, that is still fine. A 30 g shake with low fat and carbs, a Legendary pastry, a Quest bar — some of those live in that band. The nerdier ranking is protein-to-energy: protein grams divided by carb grams plus fat grams. That is Dr. Naiman’s P:E ratio, and it is how the fast-food page is scored.",
       "That is the whole grocery-aisle algorithm. Two numbers. One decision. No app, no macro spreadsheet, no falling for the front of the box. It also works on a fast-food screen if you bother to open the nutrition panel.",
@@ -261,7 +261,7 @@ paragraphs: [
   {
     slug: "reading-list",
     n: "12",
-    title: "Reading List, Stolen With Love",
+    title: "Reading List, Shared With Love",
     lede: "Two books from Dr. Ted Naiman. I am the middleman, not the author.",
     paragraphs: [
       "If a hack on this page helped, these are a big part of why. I am not affiliated. I just keep learning from him, then translating it into something I can actually do on a work week.",
@@ -844,14 +844,16 @@ export const nerdTopics = [
     image: "/images/burning-fat.png",
     imageAlt:
       "Infographic: you are almost always burning fat. Fuel mix shifts all day. Fat burned in a moment is not the same as losing body fat over weeks. Trends in weight, waist, photos, and clothing fit matter more than ketones or a fat-burning zone on a watch.",
-    imageCredit: "References: Open Evidence — openevidence.com",
+    imageCredit:
+      "Educational only. Fuel mix: Goodpaster BH, Sparks LM. Metabolic flexibility in health and disease. Cell Metab. 2017;25:1027–1036. Alcohol and fat oxidation: Siler SQ, Neese RA, Hellerstein MK. Am J Clin Nutr. 1999;70:928–936.",
     steps: [
       {
         title: "The fuel mix",
         image: "/images/burning-fat.png",
         imageAlt:
           "Infographic: you are almost always burning fat. Fuel mix shifts all day. Fat burned in a moment is not the same as losing body fat over weeks. Trends in weight, waist, photos, and clothing fit matter more than ketones or a fat-burning zone on a watch.",
-        imageCredit: "References: Open Evidence — openevidence.com",
+        imageCredit:
+          "Educational only. Fuel mix: Goodpaster BH, Sparks LM. Cell Metab. 2017;25:1027–1036. Alcohol and fat oxidation: Siler SQ, Neese RA, Hellerstein MK. Am J Clin Nutr. 1999;70:928–936.",
       },
       {
         title: "Mix, not a switch",
@@ -880,7 +882,8 @@ export const nerdTopics = [
     id: "fat-burn-limit",
     title: "The human body has a fat-burning speed limit",
     lede: "Stored fat can only release energy so fast. Push the deficit past that ceiling and muscle starts paying the bill.",
-    stolenFrom: "Klein et al., Gastroenterology (2002); Arner et al., Nature Medicine (2019)",
+    stolenFrom:
+      "Alpert SS. A limit on the energy transfer rate from the human fat store in hypophagia. J Theor Biol. 2005;233:1–13",
     paragraphs: [
       "You can only pull energy out of stored fat so quickly. A useful research-based rule of thumb is about 31 calories per day for every pound of body fat you are carrying. That is a ceiling, not a promise, and not an exact limit for every person.",
       "The more fat you have, the higher that potential rate. Roughly: 20 lb of fat ≈ 620 calories a day. 50 lb ≈ 1,550. 80 lb ≈ 2,480. As you get leaner, the ceiling falls. That is why the last 10 pounds feel slower than the first 30, and why a deficit that was fine at a higher weight starts chewing on muscle when you are already pretty lean.",
@@ -892,7 +895,7 @@ export const nerdTopics = [
     imageAlt:
       "Infographic: stored fat can only release energy so fast. About 31 calories per day per pound of body fat is a research-based ceiling. A deficit past that ceiling raises the risk of losing muscle. Rate is not the same as the 3,500 calories stored in a pound of fat.",
     imageCredit:
-      "Research-based estimate, not an exact personal limit. Klein et al., Gastroenterology (2002); Arner et al., Nature Medicine (2019). Individual physiology varies.",
+      "Research-based estimate, not an exact personal limit. Alpert SS. J Theor Biol. 2005;233:1–13. About 31 kcal per pound of fat per day (290 kJ per kg). Individual physiology varies. Talk with your healthcare provider before a large calorie deficit.",
     seeAlso: {
       hash: "protein",
       label: "Why we keep protein high in a deficit",
@@ -914,12 +917,13 @@ export const nerdTopics = [
     id: "how-much",
     title: "How much you eat matters more than what you eat",
     lede: "Excess body fat is the biggest lever. How much you eat often matters more than eating perfectly.",
-    stolenFrom: "Open Evidence",
+    stolenFrom: "ADA Standards of Care in Diabetes—2026; Lean MEJ et al., Lancet 2018 (DiRECT)",
     paragraphs: [],
     image: "/images/excess-body-fat.png",
     imageAlt:
       "Infographic: excess body fat is the biggest lever for metabolic health. How much you eat often matters more than eating perfectly. Visceral and ectopic fat raise risk. A surplus of healthy food can worsen risk; a deficit even with imperfect food often improves markers. The best answer is both high-protein food and the right total calories.",
-    imageCredit: "Credit / reference: Open Evidence — openevidence.com",
+    imageCredit:
+      "Educational only. ADA Standards of Care in Diabetes—2026 (weight and blood sugar). Lean MEJ et al., Lancet 2018 (DiRECT): in a supervised program, remission tracked with weight lost. Talk with your healthcare provider.",
   },
   {
     id: "sweeteners",
@@ -944,7 +948,8 @@ export const nerdTopics = [
     id: "personal-fat-threshold",
     title: "What actually causes type 2 diabetes",
     lede: "Type 2 is usually the fuel tank overflowing past your personal fat threshold — not a life sentence.",
-    stolenFrom: "Dr. Ted Naiman — Personal Fat Threshold; Open Evidence",
+    stolenFrom:
+      "Personal Fat Threshold hypothesis, Taylor R & Holman RR, Clin Sci (Lond). 2015;128:405–410; explained well by Dr. Ted Naiman",
     paragraphs: [
       "As discussed above: the body is a machine. It is made of parts, and it runs on fuel. The parts are protein. The fuel is carbs and fats. Type 2 diabetes is what happens when the fuel tank overflows.",
       "About 90–95% of all diabetes is type 2. Of that, 80–90% can pretty much be explained by the “personal fat threshold” as the cause. After years of gradual overfueling, the tank finally gets too full, overflowing into the organs that help regulate blood sugar.",
@@ -957,7 +962,7 @@ export const nerdTopics = [
     imageAlt:
       "Infographic: your personal fat threshold. Safe subcutaneous storage, the personal limit, visceral overflow, fatty liver, ectopic fat in pancreas and muscle, then circulating fuel overflow. Why two people at the same weight can differ, the metabolic dominoes, and how to move back below the threshold.",
     imageCredit:
-      "Educational model. Individual fat distribution and disease progression vary. Never stop diabetes medication without clinician guidance. Personal Fat Threshold hypothesis · ReTUNE · DiRECT · Twin Cycle research · ADA Standards of Care.",
+      "Educational model. Individual fat distribution varies. Never stop diabetes medication without your clinician. Taylor R & Holman RR, Clin Sci 2015; Taylor R et al., Clin Sci 2023 (ReTUNE); Lean MEJ et al., Lancet 2018 (DiRECT); Taylor R et al., Cell Metab 2018; ADA Standards of Care in Diabetes—2026.",
     extraImages: [
       {
         src: "/images/nerd-personal-fat-threshold.png",
@@ -981,16 +986,18 @@ export const nerdTopics = [
     title: "What is hemoglobin A1c?",
     lede: "A1c is the three-month average of blood sugar — the percent of red cells with sugar stuck to them.",
     paragraphs: [],
-    image: "/images/open-evidence-a1c.png",
+    image: "/images/nerd-a1c.png",
     imageAlt:
-      "Infographic: hemoglobin A1c is the three-month average of blood sugar, measured as the percent of red blood cells with sugar stuck to them.",
-    imageCredit: "Credit / reference: Open Evidence — openevidence.com",
+      "Infographic: hemoglobin A1c is about a three-month average of blood sugar, the percent of hemoglobin with sugar attached. ADA ranges, an estimated-average-glucose table, and reasons the number can mislead.",
+    imageCredit:
+      "Educational only. ADA Standards of Care in Diabetes—2026, diagnosis (section 2) and glycemic goals (section 6). Estimated average glucose: Nathan DM et al., Diabetes Care 2008;31:1473–1478 (ADAG). Talk with your healthcare provider.",
   },
   {
     id: "reverse-diabetes",
     title: "How to reverse type 2 diabetes (for most)",
     lede: "For most people with type 2 diabetes, emptying the extra fuel — especially fat in the liver and pancreas — can bring blood sugar back down.",
-    stolenFrom: "Open Evidence; Dr. Ted Naiman — Personal Fat Threshold",
+    stolenFrom:
+      "Lean MEJ et al., Lancet 2018 (DiRECT); Taylor R et al., Cell Metab 2018; Taylor R et al., Clin Sci 2023 (ReTUNE); Taylor R & Holman RR, Clin Sci 2015. The Personal Fat Threshold idea is explained well by Dr. Ted Naiman",
     paragraphs: [
       "For most people with type 2 diabetes, this is reversible to some extent. Remission means normal blood sugar without diabetes medications. Lose the fat inside the liver and pancreas, and the organs can start working again.",
       "We decrease fat stores through caloric restriction. Calories below maintenance. How many do I need to be below maintenance? [[hormozi]] That is emptying the fuel tank. There is no one magic diet. Very-low-calorie shakes, low-carb, low fat, paleo, vegan, Mediterranean-style — they can all work. The common denominator is the calorie reduction and the inherent fat lost.",
@@ -1002,11 +1009,11 @@ export const nerdTopics = [
       "Remission is not the same as cured. Keep the fat off and it tends to stay gone. The overflow comes back and so does the diabetes.",
       "I hope to offer consultations in the future and be a part of this process for patients. I am not able to provide that yet.",
     ],
-    image: "/images/open-evidence-t2d-reversible.png",
+    image: "/images/nerd-t2d-remission.png",
     imageAlt:
-      "Infographic: type 2 diabetes is reversible for many people by losing extra body fat, especially fat in the liver and pancreas, then keeping it off.",
+      "Infographic: in supervised trials, many people with shorter-duration type 2 diabetes reached remission after losing weight. DiRECT remission rose with the amount of weight lost. ReTUNE tested the same idea below a BMI of 27. Remission is not a cure, and medication changes belong with a clinician.",
     imageCredit:
-      "Credit / reference: Open Evidence — openevidence.com. A research summary, not a personal treatment plan. Do not stop diabetes medication without your clinician.",
+      "Educational summary, not a personal treatment plan. Lean MEJ et al., Lancet 2018;391:541–551 (DiRECT). Taylor R et al., Cell Metab 2018;28:547–556. Taylor R et al., Clin Sci 2023;137:1333–1346 (ReTUNE). Taylor R, Holman RR. Clin Sci 2015;128:405–410. Do not stop diabetes medication on your own. Talk with your healthcare provider.",
     seeAlso: {
       hash: "protein",
       label: "Why we keep protein high in a deficit",
@@ -1017,7 +1024,7 @@ export const nerdTopics = [
     id: "cholesterol",
     title: "Understanding Cholesterol",
     lede: "Cholesterol is essential. The danger is too many ApoB-containing particles circulating for too long.",
-    stolenFrom: "Open Evidence; 2026 ACC/AHA Dyslipidemia Guideline",
+    stolenFrom: "2026 ACC/AHA Dyslipidemia Guideline; American Heart Association dietary guidance; NIH Endotext",
     paragraphs: [
       "Cholesterol is cargo. Lipoproteins are the trucks. ApoB is the ID tag on every atherogenic particle — each VLDL, remnant, and LDL carries one. LDL-C is how much cholesterol is inside LDL. ApoB is how many of those particles you have. Non-HDL-C is the cholesterol inside all ApoB particles.",
       "More ApoB particles for more years means more chances to enter the artery wall, get stuck, and build plaque. High HDL does not cancel high LDL or ApoB.",
@@ -1029,12 +1036,12 @@ export const nerdTopics = [
     imageAlt:
       "Infographic: cholesterol as cargo, lipoproteins as carriers, ApoB as the particle count that drives plaque. Energy surplus, diet, exercise, fasting, genetics, and medication all change the numbers. High HDL does not cancel high LDL or ApoB.",
     imageCredit:
-      "Educational only. Source synthesis: OpenEvidence.com · 2026 ACC/AHA Dyslipidemia Guideline · American Heart Association Dietary Guidance · NIH Endotext. Not a substitute for your clinician. Do not stop prescribed lipid medication without speaking with them.",
+      "Educational only. 2026 ACC/AHA Dyslipidemia Guideline · American Heart Association dietary guidance · NIH Endotext. Not a substitute for your clinician. Do not stop prescribed lipid medication without speaking with them.",
     tldrImage: "/images/nerd-cholesterol-simplified.png",
     tldrImageAlt:
       "TL;DR infographic: Cholesterol, Simplified. Cargo versus carriers, how plaque starts, the energy-surplus pathway, what raises LDL, the five moves that work, and the four lab numbers that matter.",
     tldrImageCredit:
-      "TL;DR version. Quick-read summary — see the full infographic for details. Educational only. Sources: OpenEvidence.com · 2026 ACC/AHA · American Heart Association · NIH Endotext.",
+      "TL;DR version. Quick-read summary — see the full infographic for details. Educational only. Sources: 2026 ACC/AHA Dyslipidemia Guideline · American Heart Association · NIH Endotext.",
     extraImages: [
       {
         title: "A deeper dive into HDL",
@@ -1310,7 +1317,7 @@ export const hormoziRecipes: StapleRecipe[] = [
 ];
 
 export const hormoziRecipeNotes = [
-  "Stolen from Alex Hormozi’s cookbook video. I did not invent these. I am the middleman.",
+  "Credit: Alex Hormozi’s cookbook video. I did not invent these. I am the middleman.",
   "His plates are often a full meal at 80–100 g of protein. Cut everything in half if that is more than you need in one sitting.",
   "Calories, protein, carbs, and fat are rounded from the video plus typical labels. Brands reformulate. If the package disagrees, the package wins.",
 ] as const;

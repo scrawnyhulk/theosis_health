@@ -8,7 +8,7 @@ export function HowMuchSection() {
         How much you eat, matters more than what you eat
       </h2>
       <p className="mt-2 text-xs font-medium tracking-widest text-accent uppercase">
-        {creditKicker("Open Evidence")}
+        {creditKicker("ADA Standards of Care in Diabetes—2026; Lean MEJ et al., Lancet 2018 (DiRECT)")}
       </p>
       <figure className="mt-5">
         <EnlargeableImage
@@ -16,7 +16,7 @@ export function HowMuchSection() {
           alt="Infographic: excess body fat is the biggest lever for metabolic health. How much you eat often matters more than eating perfectly."
         />
         <figcaption className="mt-3 text-sm leading-relaxed text-muted">
-          Credit / reference: Open Evidence — openevidence.com
+          Educational only. ADA Standards of Care in Diabetes—2026; Lean MEJ et al., Lancet 2018 (DiRECT). Talk with your healthcare provider.
         </figcaption>
       </figure>
     </section>
