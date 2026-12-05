@@ -122,7 +122,9 @@ export function FatBurnCalculator() {
           </span>
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          31 calories per day for every pound of fat on the body. That is the ceiling.
+          About 31 calories per day for every pound of fat on the body. That is a ceiling, not a
+          personal lab result. Source: Alpert SS, J Theor Biol 2005 (about 31 kcal per pound of fat
+          per day).
         </p>
         {result?.ok ? (
           <>

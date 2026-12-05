@@ -514,7 +514,7 @@ function HackExtras({ slug }: { slug: HackSlug }) {
         </figure>
         <div>
           <h2 className="font-display text-3xl font-semibold tracking-wide sm:text-4xl">
-            Stolen Hormozi High Protein Hacks
+            Credit: Hormozi High Protein Hacks
           </h2>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
             Yup...I once again stole from business bro. He has hacked his health heavily...you can too! See below...

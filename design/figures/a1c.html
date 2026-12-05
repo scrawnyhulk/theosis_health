@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>What is hemoglobin A1c</title>
+<style>
+  :root {
+    --bg: #071018;
+    --card: #0d1b2c;
+    --line: #1d3d62;
+    --ink: #f3f7fb;
+    --muted: #9eb0c4;
+    --blue: #6eb6f5;
+    --blue2: #2f7ed4;
+    --gold: #e2b15c;
+    --ok: #7dcea0;
+    --warn: #e0a15a;
+    --bad: #e07a7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    width: 900px;
+    height: 1680px;
+    color: var(--ink);
+    font-family: Inter, "Liberation Sans", sans-serif;
+    background:
+      radial-gradient(80% 40% at 80% 0%, rgba(47,126,212,.28), transparent 60%),
+      linear-gradient(180deg, #0a1626 0%, #071018 40%, #071018 100%);
+    padding: 36px 40px 28px;
+  }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .brand { font-size: 13px; letter-spacing: .28em; color: var(--blue); font-weight: 700; }
+  h1 { margin: 10px 0 0; font-size: 54px; line-height: .95; letter-spacing: -0.03em; font-weight: 750; }
+  h1 span { color: var(--blue); }
+  .lede { margin: 14px 0 0; max-width: 640px; color: var(--muted); font-size: 20px; line-height: 1.35; }
+  .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; margin-top: 22px; }
+  .card {
+    background: linear-gradient(180deg, rgba(18,40,66,.92), rgba(10,22,36,.92));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px 14px;
+  }
+  h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  p { margin: 0; font-size: 17px; line-height: 1.4; }
+  .muted { color: var(--muted); }
+  .ranges { display: grid; gap: 8px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; }
+  .pct { font-size: 18px; font-weight: 750; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .blue { color: var(--blue); }
+  .label { font-size: 16px; font-weight: 650; }
+  .sub { display: block; color: var(--muted); font-size: 13.5px; font-weight: 450; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 16px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; }
+  td { padding: 5px 6px; border-top: 1px solid rgba(255,255,255,.08); }
+  td.n { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  footer {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  footer strong { color: var(--ink); font-weight: 650; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">THEOSIS HEALTH</div>
+      <h1>What is <span>hemoglobin A1c?</span></h1>
+      <p class="lede">A blood test for average blood sugar over about three months — not this morning’s breakfast, and not a single stressful day.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>The idea</h2>
+      <p>Hemoglobin is the protein in red blood cells that carries oxygen. Some of the sugar in blood sticks to it. A1c is the percent that has sugar attached.</p>
+      <p style="margin-top:10px">Red blood cells live about <strong>120 days</strong>. A1c therefore reflects roughly the <strong>past 3 months</strong>, weighted toward the more recent weeks. One meal does not swing it.</p>
+    </section>
+    <section class="card">
+      <h2>A1c vs a fingerstick</h2>
+      <p><span class="blue">Fingerstick or CGM</span> — one moment. It moves with meals, activity, and stress.</p>
+      <p style="margin-top:10px"><span class="blue">A1c</span> — the bigger picture over about 3 months. Useful for diagnosis and for seeing whether a plan is working.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>How the ADA reads the number</h2>
+    <p class="muted" style="margin-bottom:10px">Standards of Care in Diabetes—2026. These are ranges for nonpregnant adults, not a personal goal.</p>
+    <div class="ranges">
+      <div class="row"><div class="pct ok">Under 5.7%</div><div><div class="label">Below the prediabetes range</div><span class="sub">Not a diagnosis by itself. Risk is a slope, not a light switch.</span></div></div>
+      <div class="row"><div class="pct warn">5.7–6.4%</div><div><div class="label">Prediabetes range</div><span class="sub">Higher risk of progressing to diabetes. A reason to act, not a life sentence.</span></div></div>
+      <div class="row"><div class="pct bad">6.5% or higher</div><div><div class="label">Diabetes range</div><span class="sub">Usually confirmed with a second test, unless blood sugar is clearly very high.</span></div></div>
+      <div class="row"><div class="pct blue">Often under 7%</div><div><div class="label">A common treatment goal</div><span class="sub">Fits many nonpregnant adults. Some people aim lower, some higher. Talk with your healthcare provider.</span></div></div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Estimated average glucose</h2>
+      <p class="muted">A rough translation of A1c into mg/dL. It is an estimate from a study of many people — not your exact average.</p>
+      <table>
+        <thead><tr><th>A1c</th><th>Estimate</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="n">6%</td><td class="n">~126 mg/dL</td><td class="muted">Prediabetes range</td></tr>
+          <tr><td class="n">7%</td><td class="n">~154 mg/dL</td><td class="muted">A common goal line</td></tr>
+          <tr><td class="n">8%</td><td class="n">~183 mg/dL</td><td class="muted">Above that goal</td></tr>
+          <tr><td class="n">9%</td><td class="n">~212 mg/dL</td><td class="muted">High</td></tr>
+          <tr><td class="n">10%</td><td class="n">~240 mg/dL</td><td class="muted">High</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="card">
+      <h2>When A1c can mislead</h2>
+      <p>The number assumes red blood cells live a usual lifespan. It can read high or low with anemia, a recent transfusion, pregnancy, kidney disease, or some hemoglobin variants.</p>
+      <p style="margin-top:10px">If A1c and your glucose checks disagree, that is a reason to <strong>talk with your healthcare provider</strong> — not to ignore either one. Other tests can be used.</p>
+      <p class="muted" style="margin-top:10px">This figure is education. It is not your lab report and not a treatment plan.</p>
+    </section>
+  </div>
+
+  <footer>
+    <strong>Sources.</strong> American Diabetes Association. Standards of Care in Diabetes—2026. Diagnosis and classification (section 2); glycemic goals (section 6). Estimated average glucose: Nathan DM et al., Diabetes Care. 2008;31:1473–1478 (ADAG formula: 28.7 × A1c − 46.7). Theosis Health. Talk with your healthcare provider.
+  </footer>
+</body>
+</html>
