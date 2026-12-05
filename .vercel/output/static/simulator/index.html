@@ -2078,7 +2078,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                   </div>
                 <div id="labs-out" aria-live="polite"></div>
               </div>
-              <p class="hint">Waist goes under Basics. Measure midway between your lowest rib and the top of your hip bone, after a normal breath out, with the tape level.</p>
+              <p class="hint"><span id="waist-where">Waist goes under Basics.</span> Measure midway between your lowest rib and the top of your hip bone, after a normal breath out, with the tape level.</p>
                 <div id="health-out" aria-live="polite"></div>
                 <label class="check"><input type="checkbox" data-check="profile.health.pregnant"><span>I'm pregnant</span></label>
                 <label class="check"><input type="checkbox" data-check="profile.health.edHistory"><span>I have a history of an eating disorder</span></label>
@@ -2167,7 +2167,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
                 <label class="field" data-field="gainTarget" id="g-gt"><span class="label">Target weight <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
                   <span class="control"><input data-f="gainTarget" inputmode="decimal" placeholder="none"><span class="unit" data-u="w">lb</span></span><span class="err"></span><span class="hint" id="h-gt"></span></label>
                 <label class="field" data-field="deadline" id="g-dl"><span class="label">By when <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
-                  <span class="control"><input data-f="deadline" inputmode="decimal" placeholder="none"><span class="unit">weeks</span></span><span class="err"></span></label>
+                  <span class="control"><input data-f="deadline" inputmode="decimal" placeholder="none"><span class="unit">weeks</span></span><span class="err"></span><span class="hint dl-pace" id="h-dl" hidden></span></label>
               </div>
               <div id="g-window">
                 <label class="field" data-field="window"><span class="label">Timeline</span>
@@ -2246,10 +2246,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
             </div>
             <div class="section" id="move-preset">
               <div class="section-head"><h2>Strength training</h2></div>
-              <label class="optout"><input type="checkbox" data-optout="noLift" id="opt-nolift"><span><b>I don't do strength training</b><small>Turns lifting off everywhere. With lifting off, the projection doesn't count any muscle gain from training, so your actual body composition may differ.</small></span></label>
-              <p class="hint optout-note" id="nolift-note" hidden>Lifting is off. In a deficit, a bit more of the weight lost can be muscle, so keep protein high. The projection counts muscle gain only from lifting, so your actual body composition may differ. You can turn lifting back on any time.</p>
-              <fieldset id="lift-fieldset"><legend class="sr-only">Strength training</legend>
+              <!-- simplify-1205: "I don't do strength training" is now the None choice below (same move.noLift flag, so old saves read the same) -->
+              <p class="hint optout-note" id="nolift-note" hidden>Lifting is off. In a deficit, a bit more of the weight lost can be muscle, so keep protein high. The projection counts muscle gain only from lifting, so your actual body composition may differ. You can pick another lifting option any time.</p>
+              <fieldset id="lift-fieldset"><legend class="sr-only">Choose a lifting option</legend>
                 <div class="opt-grid lift-grid">
+                  <label class="opt opt-none"><input type="radio" name="move.preset" value="none"><span class="box"><b>None</b><small>I don't do strength training</small></span></label>
                   <label class="opt opt-min"><input type="radio" name="move.preset" value="min"><span class="box"><b>Minimalist strength training</b><small>Minimum effective dose: 2 short sessions a week, about 15 min</small></span></label>
                   <label class="opt"><input type="radio" name="move.preset" value="2-3"><span class="box"><b>2–3 a week</b><small>Full-body sessions, about an hour</small></span></label>
                   <label class="opt"><input type="radio" name="move.preset" value="4+"><span class="box"><b>4+ a week</b><small>A structured program</small></span></label>
@@ -2294,12 +2295,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})
               </div>
               <div class="cardio-box" id="cardio-box">
                 <div class="section-head"><h2>Cardio</h2></div>
-                <label class="optout"><input type="checkbox" data-optout="noCardio" id="opt-nocardio"><span><b>I don't want to do cardio</b><small>Steps and food carry the plan. Turns cardio off everywhere.</small></span></label>
-                <p class="hint optout-note" id="nocardio-note" hidden>Cardio is off. Your burn comes from steps, daily living and any lifting. You can add cardio back any time.</p>
+                <!-- simplify-1205: no "I don't want to do cardio" box; 0 minutes is no cardio -->
+                
                 <div id="cardio-wrap">
                 <div id="cardio-list"></div>
                 <button type="button" class="link-btn" id="cardio-add">+ Add another kind of cardio</button>
-                <p class="hint">Pick what you do and how hard. 150 minutes a week is the public-health target. Burn uses 2011 Compendium values, counting only what's on top of your resting burn.</p>
+                <p class="hint">Pick what you do and how hard. Leave the minutes at 0 if you don't do cardio. 150 minutes a week is the public-health target. Burn uses 2011 Compendium values, counting only what's on top of your resting burn.</p>
                 </div>
               </div>
             </div>
@@ -5910,6 +5911,10 @@ function migrateNone(saved) { try { syncLiftRir(); } catch (e) { /* */ }   // pr
   if (S.profile.fat.menopause === "peri") S.profile.fat.menopause = "perimenopause";   // proposals-1125: "Going through it" merged into Perimenopause
   { const h = saved && saved.profile && saved.profile.health; if (h && (!h.meds || h.meds === "unknown") && h.glucoseMeds) S.profile.health.meds = "yes"; }  // v7.6.18: the old yes/no glucose-medication flag becomes the required medication answer
   const m = saved && saved.move; if (m && m.preset === "none" && !m.noLift && (saved.maxStep || 0) >= 3 && !m.plannerOn) { S.move.noLift = true; } 
+  { const mv = S.move;   // simplify-1205: the opt-out boxes are gone. Lifting off reads as the None choice; cardio off becomes 0 minutes everywhere (what the engine already used), so numbers are identical
+    if (mv.noLift && mv.preset !== "none") { mv.presetBefore = mv.preset; mv.preset = "none"; }
+    if (mv.noCardio) { mv.cardioMin = 0; if (Array.isArray(mv.cardio)) mv.cardio.forEach((e) => { if (e) { e.min = 0; if (e.by === "watch") e.kcalWeek = 0; } });
+      if (Array.isArray(mv.planner)) mv.planner.forEach((d) => { if (d) d.cardio = 0; }); mv.noCardio = false; } }
   { const a = S.move && S.move.adv, sa = m && m.adv;   // daily-1203: old default of 10 (or a blank box) follows the preset; a typed number other than 10 stays as your own volume
     if (a && !(sa && "setsOwn" in sa)) { if (a.sets != null && isFinite(+a.sets) && +a.sets !== 10) a.setsOwn = true; else { a.setsOwn = false; a.sets = null; } } }
   { const f = S.food, hasR = f.rmr >= 600 && f.rmr <= 5000, hasT = f.tdeeKnown >= 800 && f.tdeeKnown <= 8000;
@@ -6116,9 +6121,10 @@ function fillInputs() {
   $('[data-f="steps"]').value = S.move.steps; { const bx = $('[data-f="stepsN"]'); if (bx) { bx.value = fmtSteps(S.move.steps); stepsErr(""); } }
   if (typeof labelSteppers === "function" && $(".control.has-stp")) labelSteppers();
   for (const r of $$("input[type=radio][name]:not([data-ce]):not([data-local])")) { const v = r.name === "units" ? S.units : getPath(r.name); r.checked = String(v) === r.value; }
-  if (S.move.liftCustomUi && S.move.preset !== "custom") {   // Custom radio is a view of the quick pick, not a second model
+  if (S.move.liftCustomUi && S.move.preset !== "custom" && !S.move.noLift) {   // Custom radio is a view of the quick pick, not a second model
     $$("input[name='move.preset']").forEach((r) => { r.checked = r.value === "custom"; });
   }
+  if (S.move.preset === "none" && !S.move.noLift) { const r = $("input[name='move.preset'][value='none']"); if (r) r.checked = false; }   // simplify-1205: nothing picked yet (Move not set) is not the same as choosing None
   for (const c of $$("input[data-check]")) c.checked = !!getPath(c.dataset.check);
   for (const s of $$("select[data-sel]")) s.value = String(getPath(s.dataset.sel));
   // fix-1204b: "Smart scale or InBody" was a second Smart scale choice (the Body fat picker above already has one). It's gone from the list; an old save that used it keeps its value and label, shown as the saved choice until it is changed.
@@ -7053,6 +7059,7 @@ function renderYou() {
   $$("[data-bfmode]").forEach((el) => (el.hidden = el.dataset.bfmode !== p.bfMode));
   $('[data-field="hip"]').hidden = p.sex !== "f";
   $('[data-field="waist"]').hidden = p.bfMode === "navy";
+  { const ww = $("#waist-where"); if (ww) ww.textContent = p.bfMode === "navy" ? "Your waist is the one in the tape measure under Body fat." : "Waist goes under Basics."; }   // simplify-1205: Tape mode moves the waist box
   if (typeof renderSpecialYou === "function") renderSpecialYou();
   const est = $("#bf-estimate");
   if (b.scale) { est.hidden = false; est.innerHTML = `<b>${fP(b.bf)}</b><span>body fat from your smart-scale fat numbers (counts as measured)</span>`; }
@@ -7095,7 +7102,7 @@ function renderHealth() {
   const out = $("#health-out"); if (!out) return;
   const b = bfInfo(), hs = E.healthSummary({ ...S.profile, bf: b.bf }), rows = [];
   if (!hs.answered) { out.innerHTML = ""; return; }
-  rows.push(`<div class="hstat"><span>Waist ÷ height</span><b>${hs.whtr != null ? hs.whtr.toFixed(2) : "—"}</b><small>${hs.whtr != null ? esc(hs.waistLabel) : "Add your waist under Basics"}</small></div>`);
+  rows.push(`<div class="hstat"><span>Waist ÷ height</span><b>${hs.whtr != null ? hs.whtr.toFixed(2) : "—"}</b><small>${hs.whtr != null ? esc(hs.waistLabel) : (S.profile.bfMode === "navy" ? "Add your waist under Body fat (tape measure)" : "Add your waist under Basics")}</small></div>`);
   rows.push(`<div class="hstat"><span>Reported HbA1c</span><b>${hs.a1c != null ? hs.a1c + "%" : "—"}</b><small>${hs.a1c != null ? "See the reference ranges below" : esc(hs.a1cLabel)}</small></div>`); if (hs.a1cRef) rows.push(`<div class="hstat hstat-wide">${hs.a1cRef}</div>`);
   const notes = [hs.infoDetail, ...hs.notes].filter(Boolean);
   if (hs.medCheck) notes.push("Before cutting calories or carbohydrate substantially, review medications and monitoring with your clinician. Don't stop or change medication based on this simulator.");
@@ -7239,6 +7246,8 @@ function renderGoal() {
   $("#h-gt").textContent = g.gainTargetKg > lean0() ? `≈ ${fP(100 * (1 - lean0() / g.gainTargetKg))} body fat if every pound were muscle. Real gains add some fat too.` : "Leave blank to just see the next weeks.";
   { const n = $("#g-calcpace"); if (n) { n.hidden = !g.calcPace; if (g.calcPace) n.innerHTML = `Using the pace you chose in the Maximum Fat Burn Calculator: <b>${esc(g.calcLabel || "")}</b> (${Math.round(g.pace * 100)}% of your maximum fat-burn rate). Pick a pace below to change it.`; }
     document.querySelectorAll('input[name="goal.pace"]').forEach((r) => { if (g.calcPace) r.checked = false; }); }
+  { const h = $("#h-dl"), on = g.deadline > 0 && dir === "loss" && (isT || !!X || (g.type === "pft" && pftEst().over));   // simplify-1205: say plainly that a By-when date overrides the card's pace
+    if (h) { h.hidden = !on; h.textContent = !on ? "" : R && !R.blocked && R.feas && (R.feas.status === "ceiling" || R.feas.status === "tooFast") ? "Your date is setting the pace, held to the fastest pace designed to limit muscle loss." : "Your date is setting the pace."; } }
   $("#g-pace").hidden = !((isT || (g.type === "pft" && pftEst().over)) && dir === "loss") || g.type === "gain" || g.deadline > 0;   // v7.7.59: a By-when date already sets the pace, so the no-deadline pace picker is hidden
   { const sg = $("#g-strength"); if (sg) { sg.hidden = g.type !== "strength"; if (!sg.hidden) renderStrengthGoal(); } }
   $("#g-exp").hidden = !(g.type === "recomp" || g.type === "gain" || g.type === "bulk" || g.type === "strength" || ((g.type === "targetWeight" || g.type === "targetBf") && dir === "gain"));
@@ -7567,7 +7576,7 @@ function renderMove() { syncLiftRir(); renderBurnInputs();   // proposals-1125
   { const nl = !!m.noLift, nc = !!m.noCardio, set = (id, f) => { const e = $(id); if (e) f(e); };
     set("#opt-nolift", (e) => (e.checked = nl)); set("#opt-nocardio", (e) => (e.checked = nc));
     set("#nolift-note", (e) => (e.hidden = !nl)); set("#nocardio-note", (e) => (e.hidden = !nc));
-    set("#lift-fieldset", (e) => (e.hidden = nl)); set("#cardio-wrap", (e) => (e.hidden = nc));
+    set("#lift-fieldset", (e) => (e.hidden = false)); set("#cardio-wrap", (e) => (e.hidden = nc));
     if (nl) for (const id of ["#lift-customize", "#lift-box", "#lift-min-note", "#lift-groups", "#lift-adv", "#lift-vol", "#lift-vol-line"]) set(id, (e) => (e.hidden = true));
     $$('#planner-body [data-k="lift"]').forEach((el) => (el.disabled = nl)); $$('#planner-body [data-k="cardio"]').forEach((el) => (el.disabled = nc)); }
   $("#move-preset").hidden = m.plannerOn; $("#planner-note").hidden = !m.plannerOn; $("#planner-wrap").hidden = !m.plannerOn;
@@ -10196,8 +10205,13 @@ function bind() {
     if (el.matches("input[type=radio][name]:not([data-ce]):not([data-local])")) {
       if (el.name === "units") { S.units = el.value; fillInputs(); update(); return; }
       let v = el.value; if (el.name === "goal.pace") { v = +v; delete S.goal.calcPace; delete S.goal.calcLabel; }
+      if (el.name === "move.preset" && v === "none") {   // simplify-1205: None = the old "I don't do strength training" box (move.noLift), so numbers and notes match
+        const m = S.move; if (!m.noLift) { if (m.preset !== "none") m.presetBefore = m.preset; m.noLift = true; m.preset = "none"; liftSig = ""; }
+        fillInputs(); update(); return;
+      }
+      const fromNone = el.name === "move.preset" && !!S.move.noLift;
       if (el.name === "move.preset" && v === "custom" && S.move.preset !== "custom") {
-        const m = S.move;   // pick Custom: show the quick-pick rows, keep the quick-pick formula
+        const m = S.move; m.noLift = false;   // pick Custom: show the quick-pick rows, keep the quick-pick formula
         if (!m.liftOwn && E.liftQuickPick(m.preset)) {
           m.liftBase = m.preset;
           m.lifts = E.liftSeedRows(m.preset, (m.adv || {}).style);
@@ -10212,8 +10226,8 @@ function bind() {
         const same = el.name === "move.preset" ? v === prevPreset && !S.move.liftOwn : v === prevStyle;
         if (!same && (el.name === "move.adv.style" || ["min", "2-3", "4+"].includes(v))) {
           liftAsk("You have your own lifting details. Switch to this quick pick and replace them?", "Replace my details", "Keep my details").then((ok) => {
-            if (!ok) { fillInputs(); return; }
-            if (el.name === "move.preset") {
+            if (!ok) { if (fromNone) { S.move.noLift = false; S.move.preset = S.move.presetBefore && S.move.presetBefore !== "none" ? S.move.presetBefore : "2-3"; liftSig = ""; update(); } fillInputs(); return; }
+            if (el.name === "move.preset") { S.move.noLift = false;
               const keepPanel = !!S.move.liftPanel; S.move.preset = v; S.move.liftOwn = false; S.move.liftBase = v; S.move.liftPanel = keepPanel; S.move.liftCustomUi = false;
               S.move.lifts = E.liftSeedRows(v, (S.move.adv || {}).style);
               resetSetsToPreset();
@@ -10229,7 +10243,7 @@ function bind() {
           return;
         }
       }
-      setPath(el.name, v); if (el.name === "goal.gainMode") S.goal.gainSet = true;
+      setPath(el.name, v); if (el.name === "goal.gainMode") S.goal.gainSet = true; if (el.name === "move.preset" && fromNone) { S.move.noLift = false; liftSig = ""; }
       if (el.name === "move.preset") {
         if (["min", "2-3", "4+"].includes(v)) {
           resetSetsToPreset(); S.move.liftBase = v; S.move.liftCustomUi = false;
