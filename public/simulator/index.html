@@ -8894,8 +8894,8 @@ function heroHtml() {
   const days = e.day;
   let big, sub;
   const rng = R.range;
-  const rangeTxt = rng && rng.kind === "days" && rng.lo && rng.hi ? (Math.abs(rng.hi - rng.lo) < 4 ? "floor-limited, so Alpert's ±25 kJ range doesn't change it" : `range ${fWk(rng.lo)}–${fWk(rng.hi)} weeks (Alpert ±25 kJ)`)
-    : rng && rng.kind === "weight" && Math.abs(rng.hi - rng.lo) > 0.2 ? `range ${nW(rng.lo)}–${fW(rng.hi)} (Alpert ±25 kJ)` : "";
+  const rangeTxt = rng && rng.kind === "days" && rng.lo && rng.hi ? (Math.abs(rng.hi - rng.lo) < 4 ? "pace is capped, so there is no range" : `range ${fWk(rng.lo)}–${fWk(rng.hi)} weeks (model uncertainty)`)
+    : rng && rng.kind === "weight" && Math.abs(rng.hi - rng.lo) > 0.2 ? `range ${nW(rng.lo)}–${fW(rng.hi)} (model uncertainty)` : "";
   if (reached) { big = `${fWk(R.main.reached)}<small>weeks</small>`; sub = `to your goal · around <strong>${fDate(R.main.reached, true)}</strong>${rangeTxt ? ` · ${rangeTxt}` : ""}`; }
   else { big = `${nW(e.weightKg)}<small>${uW()}</small>`; sub = `<strong>${fP(e.bf)} body fat</strong> after ${fWk(days)} weeks · ${fDate(days, true)}${rangeTxt ? ` · ${rangeTxt}` : ""}`; }
   const dFat = e.fatKg - s.fatKg, dLean = e.leanKg - s.leanKg;
